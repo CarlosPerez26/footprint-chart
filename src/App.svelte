@@ -59,7 +59,7 @@
           <h3>Estructura</h3>
           <ul>
             <li><strong>Izquierda:</strong> Flujo A</li>
-            <li><strong>Centro:</strong> Nivel (escalón Δ {computedPoint.step?.toFixed(2)})</li>
+            <li><strong>Centro:</strong> Piso del escalón (Δ {computedPoint.step?.toFixed(2)}, rango <code>[piso, techo)</code>: incluye piso, excluye techo)</li>
             <li><strong>Derecha:</strong> Flujo B</li>
           </ul>
         </div>
