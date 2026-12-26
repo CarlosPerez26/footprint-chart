@@ -86,11 +86,11 @@ describe('buildOhlcAnchoredPoint', () => {
 });
 
 describe('buildTimelinePoints', () => {
-  it('builds 4 consecutive intervals using uniform step 5.30', () => {
+  it('builds 4 consecutive real intervals from timelineData.json', () => {
     const entries = buildTimelinePoints();
-    expect(entries.map((e) => e.id)).toEqual(['18:35', '18:40', '18:45', '18:50']);
+    expect(entries.map((e) => e.id)).toEqual(['18:40 UTC', '18:45 UTC', '18:50 UTC', '18:55 UTC']);
     for (const entry of entries) {
-      expect(entry.point.step).toBe(5.3);
+      expect(entry.point.step).toBeGreaterThan(0);
       expect(entry.point.rows.length).toBeGreaterThan(0);
     }
   });

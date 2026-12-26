@@ -1,0 +1,1417 @@
+[
+  {
+    "timeLabel": "18:40 UTC",
+    "open": 49671.6,
+    "high": 49675.5,
+    "low": 49641.0,
+    "close": 49641.0,
+    "targetStep": 5.0,
+    "ticks": [
+      {
+        "price": 49676,
+        "left": {
+          "volume": 1.5,
+          "executed": 0.0
+        },
+        "right": {
+          "volume": 2.405,
+          "executed": 1.205
+        }
+      },
+      {
+        "price": 49675,
+        "left": {
+          "volume": 8.084,
+          "executed": 5.988
+        },
+        "right": {
+          "volume": 2.727,
+          "executed": 1.527
+        }
+      },
+      {
+        "price": 49674,
+        "left": {
+          "volume": 1.855,
+          "executed": 0.655
+        },
+        "right": {
+          "volume": 1.276,
+          "executed": 0.076
+        }
+      },
+      {
+        "price": 49673,
+        "left": {
+          "volume": 2.222,
+          "executed": 1.022
+        },
+        "right": {
+          "volume": 3.194,
+          "executed": 1.994
+        }
+      },
+      {
+        "price": 49672,
+        "left": {
+          "volume": 2.519,
+          "executed": 1.319
+        },
+        "right": {
+          "volume": 17.557,
+          "executed": 13.005
+        }
+      },
+      {
+        "price": 49671,
+        "left": {
+          "volume": 7.722,
+          "executed": 5.72
+        },
+        "right": {
+          "volume": 9.061,
+          "executed": 6.712
+        }
+      },
+      {
+        "price": 49670,
+        "left": {
+          "volume": 3.232,
+          "executed": 2.032
+        },
+        "right": {
+          "volume": 2.409,
+          "executed": 1.209
+        }
+      },
+      {
+        "price": 49669,
+        "left": {
+          "volume": 1.891,
+          "executed": 0.691
+        },
+        "right": {
+          "volume": 1.608,
+          "executed": 0.408
+        }
+      },
+      {
+        "price": 49668,
+        "left": {
+          "volume": 2.023,
+          "executed": 0.823
+        },
+        "right": {
+          "volume": 1.902,
+          "executed": 0.702
+        }
+      },
+      {
+        "price": 49667,
+        "left": {
+          "volume": 1.515,
+          "executed": 0.315
+        },
+        "right": {
+          "volume": 1.357,
+          "executed": 0.157
+        }
+      },
+      {
+        "price": 49666,
+        "left": {
+          "volume": 7.267,
+          "executed": 5.383
+        },
+        "right": {
+          "volume": 7.166,
+          "executed": 5.308
+        }
+      },
+      {
+        "price": 49665,
+        "left": {
+          "volume": 3.288,
+          "executed": 2.088
+        },
+        "right": {
+          "volume": 1.754,
+          "executed": 0.554
+        }
+      },
+      {
+        "price": 49664,
+        "left": {
+          "volume": 2.433,
+          "executed": 1.233
+        },
+        "right": {
+          "volume": 2.835,
+          "executed": 1.635
+        }
+      },
+      {
+        "price": 49663,
+        "left": {
+          "volume": 2.728,
+          "executed": 1.528
+        },
+        "right": {
+          "volume": 16.839,
+          "executed": 12.473
+        }
+      },
+      {
+        "price": 49662,
+        "left": {
+          "volume": 10.866,
+          "executed": 8.049
+        },
+        "right": {
+          "volume": 3.631,
+          "executed": 2.431
+        }
+      },
+      {
+        "price": 49661,
+        "left": {
+          "volume": 7.942,
+          "executed": 5.883
+        },
+        "right": {
+          "volume": 1.35,
+          "executed": 0.15
+        }
+      },
+      {
+        "price": 49660,
+        "left": {
+          "volume": 1.463,
+          "executed": 0.263
+        },
+        "right": {
+          "volume": 3.757,
+          "executed": 2.557
+        }
+      },
+      {
+        "price": 49659,
+        "left": {
+          "volume": 1.331,
+          "executed": 0.131
+        },
+        "right": {
+          "volume": 1.933,
+          "executed": 0.733
+        }
+      },
+      {
+        "price": 49658,
+        "left": {
+          "volume": 11.914,
+          "executed": 8.825
+        },
+        "right": {
+          "volume": 7.777,
+          "executed": 5.761
+        }
+      },
+      {
+        "price": 49657,
+        "left": {
+          "volume": 11.15,
+          "executed": 8.259
+        },
+        "right": {
+          "volume": 10.766,
+          "executed": 7.975
+        }
+      },
+      {
+        "price": 49656,
+        "left": {
+          "volume": 2.429,
+          "executed": 1.229
+        },
+        "right": {
+          "volume": 4.2,
+          "executed": 3.0
+        }
+      },
+      {
+        "price": 49655,
+        "left": {
+          "volume": 1.451,
+          "executed": 0.251
+        },
+        "right": {
+          "volume": 2.784,
+          "executed": 1.584
+        }
+      },
+      {
+        "price": 49654,
+        "left": {
+          "volume": 13.044,
+          "executed": 9.662
+        },
+        "right": {
+          "volume": 6.097,
+          "executed": 4.516
+        }
+      },
+      {
+        "price": 49653,
+        "left": {
+          "volume": 2.813,
+          "executed": 1.613
+        },
+        "right": {
+          "volume": 3.928,
+          "executed": 2.728
+        }
+      },
+      {
+        "price": 49652,
+        "left": {
+          "volume": 4.138,
+          "executed": 2.938
+        },
+        "right": {
+          "volume": 3.234,
+          "executed": 2.034
+        }
+      },
+      {
+        "price": 49651,
+        "left": {
+          "volume": 3.465,
+          "executed": 2.265
+        },
+        "right": {
+          "volume": 3.138,
+          "executed": 1.938
+        }
+      },
+      {
+        "price": 49650,
+        "left": {
+          "volume": 3.751,
+          "executed": 2.551
+        },
+        "right": {
+          "volume": 3.017,
+          "executed": 1.817
+        }
+      },
+      {
+        "price": 49649,
+        "left": {
+          "volume": 2.316,
+          "executed": 1.116
+        },
+        "right": {
+          "volume": 2.526,
+          "executed": 1.326
+        }
+      },
+      {
+        "price": 49648,
+        "left": {
+          "volume": 2.841,
+          "executed": 1.641
+        },
+        "right": {
+          "volume": 8.891,
+          "executed": 6.586
+        }
+      },
+      {
+        "price": 49647,
+        "left": {
+          "volume": 2.874,
+          "executed": 1.674
+        },
+        "right": {
+          "volume": 2.318,
+          "executed": 1.118
+        }
+      },
+      {
+        "price": 49646,
+        "left": {
+          "volume": 2.403,
+          "executed": 1.203
+        },
+        "right": {
+          "volume": 4.437,
+          "executed": 3.237
+        }
+      },
+      {
+        "price": 49645,
+        "left": {
+          "volume": 8.003,
+          "executed": 5.928
+        },
+        "right": {
+          "volume": 2.569,
+          "executed": 1.369
+        }
+      },
+      {
+        "price": 49644,
+        "left": {
+          "volume": 2.205,
+          "executed": 1.005
+        },
+        "right": {
+          "volume": 2.383,
+          "executed": 1.183
+        }
+      },
+      {
+        "price": 49643,
+        "left": {
+          "volume": 7.557,
+          "executed": 5.598
+        },
+        "right": {
+          "volume": 3.481,
+          "executed": 2.281
+        }
+      },
+      {
+        "price": 49642,
+        "left": {
+          "volume": 3.548,
+          "executed": 2.348
+        },
+        "right": {
+          "volume": 1.25,
+          "executed": 0.05
+        }
+      },
+      {
+        "price": 49641,
+        "left": {
+          "volume": 7.133,
+          "executed": 5.284
+        },
+        "right": {
+          "volume": 3.878,
+          "executed": 2.678
+        }
+      }
+    ]
+  },
+  {
+    "timeLabel": "18:45 UTC",
+    "open": 49641.1,
+    "high": 49641.1,
+    "low": 49609.2,
+    "close": 49609.3,
+    "targetStep": 5.0,
+    "ticks": [
+      {
+        "price": 49641,
+        "left": {
+          "volume": 2.917,
+          "executed": 1.717
+        },
+        "right": {
+          "volume": 1.793,
+          "executed": 0.593
+        }
+      },
+      {
+        "price": 49640,
+        "left": {
+          "volume": 3.379,
+          "executed": 2.179
+        },
+        "right": {
+          "volume": 1.307,
+          "executed": 0.107
+        }
+      },
+      {
+        "price": 49639,
+        "left": {
+          "volume": 1.938,
+          "executed": 0.738
+        },
+        "right": {
+          "volume": 1.351,
+          "executed": 0.151
+        }
+      },
+      {
+        "price": 49638,
+        "left": {
+          "volume": 1.62,
+          "executed": 0.42
+        },
+        "right": {
+          "volume": 1.243,
+          "executed": 0.043
+        }
+      },
+      {
+        "price": 49637,
+        "left": {
+          "volume": 3.068,
+          "executed": 1.868
+        },
+        "right": {
+          "volume": 4.478,
+          "executed": 3.278
+        }
+      },
+      {
+        "price": 49636,
+        "left": {
+          "volume": 1.705,
+          "executed": 0.505
+        },
+        "right": {
+          "volume": 1.224,
+          "executed": 0.024
+        }
+      },
+      {
+        "price": 49635,
+        "left": {
+          "volume": 1.65,
+          "executed": 0.45
+        },
+        "right": {
+          "volume": 1.242,
+          "executed": 0.042
+        }
+      },
+      {
+        "price": 49634,
+        "left": {
+          "volume": 2.026,
+          "executed": 0.826
+        },
+        "right": {
+          "volume": 1.288,
+          "executed": 0.088
+        }
+      },
+      {
+        "price": 49633,
+        "left": {
+          "volume": 1.618,
+          "executed": 0.418
+        },
+        "right": {
+          "volume": 1.624,
+          "executed": 0.424
+        }
+      },
+      {
+        "price": 49632,
+        "left": {
+          "volume": 1.37,
+          "executed": 0.17
+        },
+        "right": {
+          "volume": 1.266,
+          "executed": 0.066
+        }
+      },
+      {
+        "price": 49631,
+        "left": {
+          "volume": 10.903,
+          "executed": 8.076
+        },
+        "right": {
+          "volume": 2.713,
+          "executed": 1.513
+        }
+      },
+      {
+        "price": 49630,
+        "left": {
+          "volume": 2.679,
+          "executed": 1.479
+        },
+        "right": {
+          "volume": 2.555,
+          "executed": 1.355
+        }
+      },
+      {
+        "price": 49629,
+        "left": {
+          "volume": 4.003,
+          "executed": 2.803
+        },
+        "right": {
+          "volume": 2.532,
+          "executed": 1.332
+        }
+      },
+      {
+        "price": 49628,
+        "left": {
+          "volume": 3.836,
+          "executed": 2.636
+        },
+        "right": {
+          "volume": 1.283,
+          "executed": 0.083
+        }
+      },
+      {
+        "price": 49627,
+        "left": {
+          "volume": 1.969,
+          "executed": 0.769
+        },
+        "right": {
+          "volume": 2.221,
+          "executed": 1.021
+        }
+      },
+      {
+        "price": 49626,
+        "left": {
+          "volume": 1.518,
+          "executed": 0.318
+        },
+        "right": {
+          "volume": 4.275,
+          "executed": 3.075
+        }
+      },
+      {
+        "price": 49625,
+        "left": {
+          "volume": 22.067,
+          "executed": 16.346
+        },
+        "right": {
+          "volume": 4.088,
+          "executed": 2.888
+        }
+      },
+      {
+        "price": 49624,
+        "left": {
+          "volume": 2.988,
+          "executed": 1.788
+        },
+        "right": {
+          "volume": 2.605,
+          "executed": 1.405
+        }
+      },
+      {
+        "price": 49623,
+        "left": {
+          "volume": 5.555,
+          "executed": 4.115
+        },
+        "right": {
+          "volume": 6.966,
+          "executed": 5.16
+        }
+      },
+      {
+        "price": 49622,
+        "left": {
+          "volume": 5.767,
+          "executed": 4.272
+        },
+        "right": {
+          "volume": 13.927,
+          "executed": 10.316
+        }
+      },
+      {
+        "price": 49621,
+        "left": {
+          "volume": 2.604,
+          "executed": 1.404
+        },
+        "right": {
+          "volume": 1.761,
+          "executed": 0.561
+        }
+      },
+      {
+        "price": 49620,
+        "left": {
+          "volume": 40.08,
+          "executed": 29.689
+        },
+        "right": {
+          "volume": 21.353,
+          "executed": 15.817
+        }
+      },
+      {
+        "price": 49619,
+        "left": {
+          "volume": 2.579,
+          "executed": 1.379
+        },
+        "right": {
+          "volume": 1.256,
+          "executed": 0.056
+        }
+      },
+      {
+        "price": 49618,
+        "left": {
+          "volume": 9.137,
+          "executed": 6.768
+        },
+        "right": {
+          "volume": 2.333,
+          "executed": 1.133
+        }
+      },
+      {
+        "price": 49617,
+        "left": {
+          "volume": 1.92,
+          "executed": 0.72
+        },
+        "right": {
+          "volume": 1.639,
+          "executed": 0.439
+        }
+      },
+      {
+        "price": 49616,
+        "left": {
+          "volume": 10.672,
+          "executed": 7.905
+        },
+        "right": {
+          "volume": 7.316,
+          "executed": 5.419
+        }
+      },
+      {
+        "price": 49615,
+        "left": {
+          "volume": 6.341,
+          "executed": 4.697
+        },
+        "right": {
+          "volume": 24.554,
+          "executed": 18.188
+        }
+      },
+      {
+        "price": 49614,
+        "left": {
+          "volume": 1.441,
+          "executed": 0.241
+        },
+        "right": {
+          "volume": 1.49,
+          "executed": 0.29
+        }
+      },
+      {
+        "price": 49613,
+        "left": {
+          "volume": 1.846,
+          "executed": 0.646
+        },
+        "right": {
+          "volume": 1.523,
+          "executed": 0.323
+        }
+      },
+      {
+        "price": 49612,
+        "left": {
+          "volume": 4.157,
+          "executed": 2.957
+        },
+        "right": {
+          "volume": 3.181,
+          "executed": 1.981
+        }
+      },
+      {
+        "price": 49611,
+        "left": {
+          "volume": 2.07,
+          "executed": 0.87
+        },
+        "right": {
+          "volume": 2.221,
+          "executed": 1.021
+        }
+      },
+      {
+        "price": 49610,
+        "left": {
+          "volume": 1.939,
+          "executed": 0.739
+        },
+        "right": {
+          "volume": 1.203,
+          "executed": 0.003
+        }
+      },
+      {
+        "price": 49609,
+        "left": {
+          "volume": 23.288,
+          "executed": 17.25
+        },
+        "right": {
+          "volume": 3.828,
+          "executed": 2.628
+        }
+      }
+    ]
+  },
+  {
+    "timeLabel": "18:50 UTC",
+    "open": 49609.2,
+    "high": 49617.8,
+    "low": 49588.7,
+    "close": 49612.2,
+    "targetStep": 5.0,
+    "ticks": [
+      {
+        "price": 49618,
+        "left": {
+          "volume": 5.134,
+          "executed": 3.803
+        },
+        "right": {
+          "volume": 3.669,
+          "executed": 2.469
+        }
+      },
+      {
+        "price": 49617,
+        "left": {
+          "volume": 1.308,
+          "executed": 0.108
+        },
+        "right": {
+          "volume": 1.242,
+          "executed": 0.042
+        }
+      },
+      {
+        "price": 49616,
+        "left": {
+          "volume": 2.755,
+          "executed": 1.555
+        },
+        "right": {
+          "volume": 1.47,
+          "executed": 0.27
+        }
+      },
+      {
+        "price": 49615,
+        "left": {
+          "volume": 5.045,
+          "executed": 3.737
+        },
+        "right": {
+          "volume": 2.468,
+          "executed": 1.268
+        }
+      },
+      {
+        "price": 49614,
+        "left": {
+          "volume": 1.915,
+          "executed": 0.715
+        },
+        "right": {
+          "volume": 1.445,
+          "executed": 0.245
+        }
+      },
+      {
+        "price": 49613,
+        "left": {
+          "volume": 3.05,
+          "executed": 1.85
+        },
+        "right": {
+          "volume": 2.057,
+          "executed": 0.857
+        }
+      },
+      {
+        "price": 49612,
+        "left": {
+          "volume": 4.235,
+          "executed": 3.035
+        },
+        "right": {
+          "volume": 2.13,
+          "executed": 0.93
+        }
+      },
+      {
+        "price": 49611,
+        "left": {
+          "volume": 2.666,
+          "executed": 1.466
+        },
+        "right": {
+          "volume": 1.621,
+          "executed": 0.421
+        }
+      },
+      {
+        "price": 49610,
+        "left": {
+          "volume": 17.134,
+          "executed": 12.692
+        },
+        "right": {
+          "volume": 10.664,
+          "executed": 7.899
+        }
+      },
+      {
+        "price": 49609,
+        "left": {
+          "volume": 9.092,
+          "executed": 6.735
+        },
+        "right": {
+          "volume": 21.712,
+          "executed": 16.083
+        }
+      },
+      {
+        "price": 49608,
+        "left": {
+          "volume": 8.446,
+          "executed": 6.256
+        },
+        "right": {
+          "volume": 4.883,
+          "executed": 3.617
+        }
+      },
+      {
+        "price": 49607,
+        "left": {
+          "volume": 14.164,
+          "executed": 10.492
+        },
+        "right": {
+          "volume": 5.451,
+          "executed": 4.038
+        }
+      },
+      {
+        "price": 49606,
+        "left": {
+          "volume": 6.187,
+          "executed": 4.583
+        },
+        "right": {
+          "volume": 1.671,
+          "executed": 0.471
+        }
+      },
+      {
+        "price": 49605,
+        "left": {
+          "volume": 6.819,
+          "executed": 5.051
+        },
+        "right": {
+          "volume": 3.735,
+          "executed": 2.535
+        }
+      },
+      {
+        "price": 49604,
+        "left": {
+          "volume": 8.243,
+          "executed": 6.106
+        },
+        "right": {
+          "volume": 3.849,
+          "executed": 2.649
+        }
+      },
+      {
+        "price": 49603,
+        "left": {
+          "volume": 3.645,
+          "executed": 2.445
+        },
+        "right": {
+          "volume": 3.524,
+          "executed": 2.324
+        }
+      },
+      {
+        "price": 49602,
+        "left": {
+          "volume": 2.701,
+          "executed": 1.501
+        },
+        "right": {
+          "volume": 10.056,
+          "executed": 7.449
+        }
+      },
+      {
+        "price": 49601,
+        "left": {
+          "volume": 2.039,
+          "executed": 0.839
+        },
+        "right": {
+          "volume": 1.332,
+          "executed": 0.132
+        }
+      },
+      {
+        "price": 49600,
+        "left": {
+          "volume": 14.5,
+          "executed": 10.741
+        },
+        "right": {
+          "volume": 4.057,
+          "executed": 2.857
+        }
+      },
+      {
+        "price": 49599,
+        "left": {
+          "volume": 9.148,
+          "executed": 6.776
+        },
+        "right": {
+          "volume": 4.075,
+          "executed": 2.875
+        }
+      },
+      {
+        "price": 49598,
+        "left": {
+          "volume": 15.274,
+          "executed": 11.314
+        },
+        "right": {
+          "volume": 6.521,
+          "executed": 4.83
+        }
+      },
+      {
+        "price": 49597,
+        "left": {
+          "volume": 2.875,
+          "executed": 1.675
+        },
+        "right": {
+          "volume": 6.021,
+          "executed": 4.46
+        }
+      },
+      {
+        "price": 49596,
+        "left": {
+          "volume": 2.629,
+          "executed": 1.429
+        },
+        "right": {
+          "volume": 1.288,
+          "executed": 0.088
+        }
+      },
+      {
+        "price": 49595,
+        "left": {
+          "volume": 1.41,
+          "executed": 0.21
+        },
+        "right": {
+          "volume": 1.232,
+          "executed": 0.032
+        }
+      },
+      {
+        "price": 49594,
+        "left": {
+          "volume": 12.816,
+          "executed": 9.493
+        },
+        "right": {
+          "volume": 4.117,
+          "executed": 2.917
+        }
+      },
+      {
+        "price": 49593,
+        "left": {
+          "volume": 2.478,
+          "executed": 1.278
+        },
+        "right": {
+          "volume": 1.231,
+          "executed": 0.031
+        }
+      },
+      {
+        "price": 49592,
+        "left": {
+          "volume": 1.927,
+          "executed": 0.727
+        },
+        "right": {
+          "volume": 1.444,
+          "executed": 0.244
+        }
+      },
+      {
+        "price": 49591,
+        "left": {
+          "volume": 3.164,
+          "executed": 1.964
+        },
+        "right": {
+          "volume": 2.957,
+          "executed": 1.757
+        }
+      },
+      {
+        "price": 49590,
+        "left": {
+          "volume": 5.156,
+          "executed": 3.819
+        },
+        "right": {
+          "volume": 1.302,
+          "executed": 0.102
+        }
+      },
+      {
+        "price": 49589,
+        "left": {
+          "volume": 6.944,
+          "executed": 5.144
+        },
+        "right": {
+          "volume": 2.853,
+          "executed": 1.653
+        }
+      }
+    ]
+  },
+  {
+    "timeLabel": "18:55 UTC",
+    "open": 49612.2,
+    "high": 49614.9,
+    "low": 49590.0,
+    "close": 49607.0,
+    "targetStep": 5.0,
+    "ticks": [
+      {
+        "price": 49615,
+        "left": {
+          "volume": 1.313,
+          "executed": 0.113
+        },
+        "right": {
+          "volume": 1.208,
+          "executed": 0.008
+        }
+      },
+      {
+        "price": 49614,
+        "left": {
+          "volume": 1.229,
+          "executed": 0.029
+        },
+        "right": {
+          "volume": 1.226,
+          "executed": 0.026
+        }
+      },
+      {
+        "price": 49613,
+        "left": {
+          "volume": 1.222,
+          "executed": 0.022
+        },
+        "right": {
+          "volume": 1.333,
+          "executed": 0.133
+        }
+      },
+      {
+        "price": 49612,
+        "left": {
+          "volume": 1.971,
+          "executed": 0.771
+        },
+        "right": {
+          "volume": 3.442,
+          "executed": 2.242
+        }
+      },
+      {
+        "price": 49611,
+        "left": {
+          "volume": 1.451,
+          "executed": 0.251
+        },
+        "right": {
+          "volume": 1.5,
+          "executed": 0.0
+        }
+      },
+      {
+        "price": 49610,
+        "left": {
+          "volume": 1.977,
+          "executed": 0.777
+        },
+        "right": {
+          "volume": 1.5,
+          "executed": 0.0
+        }
+      },
+      {
+        "price": 49609,
+        "left": {
+          "volume": 2.015,
+          "executed": 0.815
+        },
+        "right": {
+          "volume": 1.5,
+          "executed": 0.0
+        }
+      },
+      {
+        "price": 49608,
+        "left": {
+          "volume": 1.479,
+          "executed": 0.279
+        },
+        "right": {
+          "volume": 1.244,
+          "executed": 0.044
+        }
+      },
+      {
+        "price": 49607,
+        "left": {
+          "volume": 5.658,
+          "executed": 4.191
+        },
+        "right": {
+          "volume": 2.262,
+          "executed": 1.062
+        }
+      },
+      {
+        "price": 49606,
+        "left": {
+          "volume": 1.315,
+          "executed": 0.115
+        },
+        "right": {
+          "volume": 1.25,
+          "executed": 0.05
+        }
+      },
+      {
+        "price": 49605,
+        "left": {
+          "volume": 11.698,
+          "executed": 8.665
+        },
+        "right": {
+          "volume": 5.094,
+          "executed": 3.773
+        }
+      },
+      {
+        "price": 49604,
+        "left": {
+          "volume": 2.009,
+          "executed": 0.809
+        },
+        "right": {
+          "volume": 1.459,
+          "executed": 0.259
+        }
+      },
+      {
+        "price": 49603,
+        "left": {
+          "volume": 3.049,
+          "executed": 1.849
+        },
+        "right": {
+          "volume": 6.09,
+          "executed": 4.511
+        }
+      },
+      {
+        "price": 49602,
+        "left": {
+          "volume": 3.691,
+          "executed": 2.491
+        },
+        "right": {
+          "volume": 2.502,
+          "executed": 1.302
+        }
+      },
+      {
+        "price": 49601,
+        "left": {
+          "volume": 2.788,
+          "executed": 1.588
+        },
+        "right": {
+          "volume": 4.214,
+          "executed": 3.014
+        }
+      },
+      {
+        "price": 49600,
+        "left": {
+          "volume": 16.837,
+          "executed": 12.472
+        },
+        "right": {
+          "volume": 3.69,
+          "executed": 2.49
+        }
+      },
+      {
+        "price": 49599,
+        "left": {
+          "volume": 7.723,
+          "executed": 5.721
+        },
+        "right": {
+          "volume": 20.774,
+          "executed": 15.388
+        }
+      },
+      {
+        "price": 49598,
+        "left": {
+          "volume": 8.18,
+          "executed": 6.059
+        },
+        "right": {
+          "volume": 6.989,
+          "executed": 5.177
+        }
+      },
+      {
+        "price": 49597,
+        "left": {
+          "volume": 7.866,
+          "executed": 5.827
+        },
+        "right": {
+          "volume": 11.387,
+          "executed": 8.435
+        }
+      },
+      {
+        "price": 49596,
+        "left": {
+          "volume": 10.854,
+          "executed": 8.04
+        },
+        "right": {
+          "volume": 10.553,
+          "executed": 7.817
+        }
+      },
+      {
+        "price": 49595,
+        "left": {
+          "volume": 6.164,
+          "executed": 4.566
+        },
+        "right": {
+          "volume": 6.67,
+          "executed": 4.941
+        }
+      },
+      {
+        "price": 49594,
+        "left": {
+          "volume": 2.076,
+          "executed": 0.876
+        },
+        "right": {
+          "volume": 3.017,
+          "executed": 1.817
+        }
+      },
+      {
+        "price": 49593,
+        "left": {
+          "volume": 1.713,
+          "executed": 0.513
+        },
+        "right": {
+          "volume": 1.79,
+          "executed": 0.59
+        }
+      },
+      {
+        "price": 49592,
+        "left": {
+          "volume": 10.828,
+          "executed": 8.021
+        },
+        "right": {
+          "volume": 6.785,
+          "executed": 5.026
+        }
+      },
+      {
+        "price": 49591,
+        "left": {
+          "volume": 1.545,
+          "executed": 0.345
+        },
+        "right": {
+          "volume": 2.846,
+          "executed": 1.646
+        }
+      },
+      {
+        "price": 49590,
+        "left": {
+          "volume": 2.793,
+          "executed": 1.593
+        },
+        "right": {
+          "volume": 9.438,
+          "executed": 6.991
+        }
+      }
+    ]
+  }
+]
