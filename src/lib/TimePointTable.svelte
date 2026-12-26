@@ -50,7 +50,7 @@
             </div>
           </td>
 
-          <td class="price-col">
+          <td class="price-col" title={row.rangeLabel}>
             <span class="wick-line"></span>
             <span class="price-val">{row.price.toFixed(2)}</span>
           </td>
@@ -74,7 +74,12 @@
     </tbody>
   </table>
 
-  <footer class="time-axis">{point.timeLabel}</footer>
+  <footer class="time-axis">
+    <span>{point.timeLabel}</span>
+    {#if point.step}
+      <span class="step-tag">Δ {point.step.toFixed(2)}</span>
+    {/if}
+  </footer>
 </section>
 
 <style>
@@ -243,9 +248,16 @@
     margin-top: 8px;
     padding-top: 6px;
     border-top: 1px solid #21262d;
-    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
     color: #8b949e;
+  }
+
+  .step-tag {
+    color: #6e7681;
+    font-size: 10px;
   }
 </style>

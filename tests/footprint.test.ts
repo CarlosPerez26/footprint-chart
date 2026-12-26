@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computeCellMetrics, computeTimePoint, SAMPLE_TIME_POINT } from '../src/lib/footprint';
+import { BTCUSDT_5M_SAMPLE } from '../src/lib/btcSample';
+import {
+  buildOhlcAnchoredPoint,
+  computeCellMetrics,
+  computeTimePoint,
+  SAMPLE_TIME_POINT
+} from '../src/lib/footprint';
 
 describe('computeCellMetrics', () => {
   it('calculates executed percentage relative to the cell available volume', () => {
@@ -55,5 +61,25 @@ describe('computeTimePoint', () => {
     expect(point.rows[1].left.rank).toBe(1);
     expect(point.rows[0].right.rank).toBe(1);
     expect(point.rows[1].right.rank).toBe(2);
+  });
+});
+
+describe('buildOhlcAnchoredPoint', () => {
+  it('anchors BTCUSDT 5m body buckets exactly to open and close without mixing wicks', () => {
+    const point = buildOhlcAnchoredPoint(BTCUSDT_5M_SAMPLE);
+    expect(point.isBullish).toBe(false);
+    expect(point.step).toBe(5.3);
+
+    const bodyRows = point.rows.filter((r) => r.zone === 'body');
+    expect(bodyRows.length).toBe(6);
+    expect(bodyRows[0].isBodyTop).toBe(true);
+    expect(bodyRows[bodyRows.length - 1].isBodyBottom).toBe(true);
+    expect(bodyRows[bodyRows.length - 1].price).toBe(49609.3);
+
+    const lowerWick = point.rows.filter((r) => r.zone === 'lower_wick');
+    expect(lowerWick.length).toBe(1);
+    expect(lowerWick[0].left.executed).toBe(1.95);
+    expect(bodyRows[3].left.rank).toBe(1);
+    expect(bodyRows[3].right.rank).toBe(1);
   });
 });

@@ -1,30 +1,57 @@
 <script lang="ts">
   import TimePointTable from './lib/TimePointTable.svelte';
-  import { computeTimePoint, SAMPLE_TIME_POINT, type TimePointInput } from './lib/footprint';
+  import { BTCUSDT_5M_SAMPLE } from './lib/btcSample';
+  import {
+    buildOhlcAnchoredPoint,
+    computeTimePoint,
+    SAMPLE_TIME_POINT,
+    type AnchoredCandleInput,
+    type TimePointInput
+  } from './lib/footprint';
 
-  let rawPoint = $state<TimePointInput>(structuredClone(SAMPLE_TIME_POINT));
-  let selectedPrice = $state<number | null>(102.0);
+  let mode = $state<'btcusdt' | 'manual'>('btcusdt');
+  let btcCandle = $state<AnchoredCandleInput>(structuredClone(BTCUSDT_5M_SAMPLE));
+  let manualPoint = $state<TimePointInput>(structuredClone(SAMPLE_TIME_POINT));
+  let selectedPrice = $state<number | null>(49619.9);
 
-  const computedPoint = $derived(computeTimePoint(rawPoint));
+  const computedPoint = $derived(
+    mode === 'btcusdt' ? buildOhlcAnchoredPoint(btcCandle) : computeTimePoint(manualPoint)
+  );
   const selectedRow = $derived(
     computedPoint.rows.find((r) => r.price === selectedPrice) ?? computedPoint.rows[0]
   );
 
+  function switchMode(next: 'btcusdt' | 'manual') {
+    mode = next;
+    selectedPrice = next === 'btcusdt' ? 49619.9 : 102.0;
+  }
+
   function toggleDirection() {
-    const prevOpen = rawPoint.open;
-    rawPoint.open = rawPoint.close;
-    rawPoint.close = prevOpen;
+    if (mode === 'btcusdt') {
+      const prevOpen = btcCandle.open;
+      btcCandle.open = btcCandle.close;
+      btcCandle.close = prevOpen;
+    } else {
+      const prevOpen = manualPoint.open;
+      manualPoint.open = manualPoint.close;
+      manualPoint.close = prevOpen;
+    }
   }
 
   function resetSample() {
-    rawPoint = structuredClone(SAMPLE_TIME_POINT);
-    selectedPrice = 102.0;
+    if (mode === 'btcusdt') {
+      btcCandle = structuredClone(BTCUSDT_5M_SAMPLE);
+      selectedPrice = 49619.9;
+    } else {
+      manualPoint = structuredClone(SAMPLE_TIME_POINT);
+      selectedPrice = 102.0;
+    }
   }
 
-  function updateSelectedExecuted(side: 'left' | 'right', value: number) {
-    const idx = rawPoint.rows.findIndex((r) => r.price === selectedRow?.price);
+  function updateManualExecuted(side: 'left' | 'right', value: number) {
+    const idx = manualPoint.rows.findIndex((r) => r.price === selectedRow?.price);
     if (idx >= 0) {
-      rawPoint.rows[idx][side].executed = value;
+      manualPoint.rows[idx][side].executed = value;
     }
   }
 </script>
@@ -36,15 +63,50 @@
     onSelectPrice={(price) => (selectedPrice = price)}
   />
 
-  {#if selectedRow}
-    <aside class="controls">
-      <div class="row-actions">
-        <button type="button" onclick={toggleDirection}>
-          {computedPoint.isBullish ? 'Vela Alcista (Verde)' : 'Vela Bajista (Roja)'}
-        </button>
-        <button type="button" class="secondary" onclick={resetSample}>Reiniciar</button>
-      </div>
+  <aside class="controls">
+    <div class="row-actions">
+      <button
+        type="button"
+        class={{ secondary: mode !== 'btcusdt' }}
+        onclick={() => switchMode('btcusdt')}
+      >
+        BTCUSDT 5m
+      </button>
+      <button
+        type="button"
+        class={{ secondary: mode !== 'manual' }}
+        onclick={() => switchMode('manual')}
+      >
+        Ejemplo 0.25
+      </button>
+    </div>
 
+    <div class="row-actions">
+      <button type="button" onclick={toggleDirection}>
+        {computedPoint.isBullish ? 'Vela Alcista (Verde)' : 'Vela Bajista (Roja)'}
+      </button>
+      <button type="button" class="secondary" onclick={resetSample}>Reiniciar</button>
+    </div>
+
+    {#if mode === 'btcusdt'}
+      <label>
+        <span>Paso objetivo: ${btcCandle.targetStep} (real: ${computedPoint.step?.toFixed(2)})</span>
+        <input
+          type="range"
+          min="3"
+          max="12"
+          step="1"
+          value={btcCandle.targetStep}
+          oninput={(e) => (btcCandle.targetStep = Number((e.currentTarget as HTMLInputElement).value))}
+        />
+      </label>
+      <div class="ohlc-summary">
+        <span>O: {computedPoint.open.toFixed(2)}</span>
+        <span>H: {computedPoint.high.toFixed(2)}</span>
+        <span>L: {computedPoint.low.toFixed(2)}</span>
+        <span>C: {computedPoint.close.toFixed(2)}</span>
+      </div>
+    {:else if selectedRow}
       <label>
         <span>Izquierda · {selectedRow.price.toFixed(2)} ({selectedRow.left.executed} / {selectedRow.left.volume})</span>
         <input
@@ -52,7 +114,7 @@
           min="0"
           max={selectedRow.left.volume}
           value={selectedRow.left.executed}
-          oninput={(e) => updateSelectedExecuted('left', Number((e.currentTarget as HTMLInputElement).value))}
+          oninput={(e) => updateManualExecuted('left', Number((e.currentTarget as HTMLInputElement).value))}
         />
       </label>
 
@@ -63,11 +125,11 @@
           min="0"
           max={selectedRow.right.volume}
           value={selectedRow.right.executed}
-          oninput={(e) => updateSelectedExecuted('right', Number((e.currentTarget as HTMLInputElement).value))}
+          oninput={(e) => updateManualExecuted('right', Number((e.currentTarget as HTMLInputElement).value))}
         />
       </label>
-    </aside>
-  {/if}
+    {/if}
+  </aside>
 </main>
 
 <style>
@@ -93,7 +155,7 @@
     border: 1px solid #21262d;
     border-radius: 8px;
     padding: 14px;
-    width: 260px;
+    width: 280px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -110,6 +172,17 @@
     gap: 6px;
     font-size: 12px;
     color: #8b949e;
+  }
+
+  .ohlc-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #c9d1d9;
+    padding-top: 6px;
+    border-top: 1px solid #21262d;
   }
 
   button {

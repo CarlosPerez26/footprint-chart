@@ -1,40 +1,48 @@
 # Gemelo Auditable: `src/App.svelte`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/App.svelte` en la referencia Git `742ce64` (huella física SHA-256 `f06d0d28956745c80aeb0d8df22c4f9ff9e9a754390be1ae5ad33b9062fbb366`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 4 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/App.svelte` en la referencia Git `6389f6f` (huella física SHA-256 `b778092a695398b0702e3709ae6ad41eabaaeda72ffbd1fd8b5ac3ad88ecae7d`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 5 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 > **Limitaciones de extracción (`with_unresolved_references`):** El markup <template> de .svelte no se analiza estáticamente; las referencias provienen únicamente de <script>.
 
 ## Comprensión y Auditoría Vigente
 
-### `toggleDirection` (`L13-L17`)
+### `switchMode` (`L24-L27`)
 
-Dentro de la dimensión `capabilities` (bloque `toggleDirection` en las líneas 13-17), invierte apertura y cierre para alternar entre vela alcista (verde) y bajista (roja). En cuanto a su contrato de entrada y salida, espera ninguno (opera sobre rawPoint.open y rawPoint.close) y devuelve ninguno (actualiza rawPoint reactivamente).
+Dentro de la dimensión `capabilities` (bloque `switchMode` en las líneas 24-27), alterna entre el escenario real BTCUSDT 5m y el ejemplo manual de 0.25. En cuanto a su contrato de entrada y salida, espera modo destino ('btcusdt' o 'manual') y devuelve ninguno.
 
-Respecto a su lógica e invariantes, intercambia los valores de apertura y cierre manteniendo intactos high, low y las filas de volumen. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios muta rawPoint.open y rawPoint.close en el estado de Svelte. Frente a condiciones de error, intercambio directo en estado reactivo $state sin I/O. La evidencia directa observada confirma que toggleDirection intercambia rawPoint.open y rawPoint.close.
+Respecto a su lógica e invariantes, asigna mode y selecciona el nivel inicial correspondiente (49619.9 o 102.0). Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios muta mode y selectedPrice en el estado reactivo de App.svelte. Frente a condiciones de error, actualiza mode y selectedPrice determinísticamente. La evidencia directa observada confirma que switchMode cambia mode y ajusta selectedPrice.
 
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-cc20c891-1bd7-4503-a138-87bc9e979461` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `f903365fe69baa5567d48a21eac450929f5aaf8aebcbe1aacd75945ae537c4e3`. Como observación de auditoría adicional: Permite verificar visualmente el cambio de dirección (verde alcista vs rojo bajista) sin editar datos manuales.
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-eb5c3746-c6ee-413f-b9c5-e05d726885e5` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `626247e2baf3c67d8a9397a94fc41acf4a5873cfa000abe01c25b3abd26d84bc`. Como observación de auditoría adicional: Reinicia selectedPrice al nivel representativo del modo elegido.
 
-### `resetSample` (`L19-L22`)
+### `toggleDirection` (`L29-L39`)
 
-Dentro de la dimensión `capabilities` (bloque `resetSample` en las líneas 19-22), restablece los datos de ejemplo del punto de tiempo al estado inicial. En cuanto a su contrato de entrada y salida, espera ninguno y devuelve ninguno.
+Dentro de la dimensión `capabilities` (bloque `toggleDirection` en las líneas 29-39), invierte apertura y cierre de la vela activa para alternar entre alcista y bajista. En cuanto a su contrato de entrada y salida, espera ninguno y devuelve ninguno.
 
-Respecto a su lógica e invariantes, restaura rawPoint desde structuredClone(SAMPLE_TIME_POINT) y fija selectedPrice en 102.0. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios reemplaza rawPoint y selectedPrice en el estado reactivo. Frente a condiciones de error, restaura una copia limpia y selecciona el nivel 102.0. La evidencia directa observada confirma que resetSample clona SAMPLE_TIME_POINT y reinicia selectedPrice.
+Respecto a su lógica e invariantes, intercambia open y close del objeto activo (btcCandle o manualPoint). Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios muta open y close en btcCandle o manualPoint. Frente a condiciones de error, intercambio directo en memoria sin I/O. La evidencia directa observada confirma que toggleDirection intercambia open y close según el modo activo.
 
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-7068bb6d-8697-4688-b5e8-7cd27251bb88` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `2fe363acd199a87ac8f3f8655c5cd5feb239f22ca3b682fbb007af77dfd5a5a7`. Como observación de auditoría adicional: Usa structuredClone para evitar mutar la constante SAMPLE_TIME_POINT.
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-cc20c891-1bd7-4503-a138-87bc9e979461` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `79fd1109d8d79056fceadff891cf1338fb6674f5a394bf2c59748a301b1c9499`. Como observación de auditoría adicional: Opera sobre el modo activo (btcusdt o manual).
 
-### `updateSelectedExecuted` (`L24-L29`)
+### `resetSample` (`L41-L49`)
 
-Dentro de la dimensión `capabilities` (bloque `updateSelectedExecuted` en las líneas 24-29), actualiza el volumen ejecutado del lado seleccionado para el nivel de precio activo. En cuanto a su contrato de entrada y salida, espera lado ('left' o 'right') y el nuevo valor numérico ejecutado y devuelve ninguno.
+Dentro de la dimensión `capabilities` (bloque `resetSample` en las líneas 41-49), restablece los datos del modo activo a su estado inicial. En cuanto a su contrato de entrada y salida, espera ninguno y devuelve ninguno.
 
-Respecto a su lógica e invariantes, actualiza solo la fila correspondiente al selectedRow actual cuando idx >= 0. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios muta rawPoint.rows[idx][side].executed en el estado reactivo. Frente a condiciones de error, si no existe la fila (findIndex < 0) no realiza ninguna mutación. La evidencia directa observada confirma que updateSelectedExecuted busca el índice del precio seleccionado y actualiza executed en left o right.
+Respecto a su lógica e invariantes, restaura btcCandle o manualPoint según mode. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios reemplaza el estado reactivo activo y selectedPrice. Frente a condiciones de error, restaura estado limpio y selección inicial. La evidencia directa observada confirma que resetSample restaura BTCUSDT_5M_SAMPLE o SAMPLE_TIME_POINT según mode.
 
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-2d5c33e2-5420-43c8-9d8c-b2b3bb9f7c0e` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `fd0e2ab2b79a51341a8942372ac8967362892b144d89f5202cce3597ab7b400a`. Como observación de auditoría adicional: Los controles deslizantes acotan value entre 0 y volume antes de llegar aquí, y computeCellMetrics vuelve a acotar por seguridad.
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-7068bb6d-8697-4688-b5e8-7cd27251bb88` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `7a72ef6978e07dfd0042bdba0441867526d6d8d5a6658db320c80899edf72f27`. Como observación de auditoría adicional: Clona la muestra correspondiente mediante structuredClone.
 
-### `svelte_template` (`L30-L72`)
+### `updateManualExecuted` (`L51-L56`)
 
-Dentro de la dimensión `capabilities` (bloque `svelte_template` en las líneas 30-72), monta el componente TimePointTable junto con controles interactivos de dirección y volumen ejecutado. En cuanto a su contrato de entrada y salida, espera estado reactivo rawPoint, computedPoint y selectedRow y devuelve interfaz raíz de prueba para el boceto de un punto de tiempo.
+Dentro de la dimensión `capabilities` (bloque `updateManualExecuted` en las líneas 51-56), actualiza el volumen ejecutado del lado seleccionado en el ejemplo manual. En cuanto a su contrato de entrada y salida, espera lado ('left' o 'right') y nuevo valor ejecutado y devuelve ninguno.
 
-Respecto a su lógica e invariantes, sincroniza el componente TimePointTable con los controles de dirección y sliders de ejecución del nivel elegido. Opera bajo un modelo de ejecución `reactive_dom`, produciendo como efectos secundarios despacha mutaciones al estado local al mover sliders o pulsar botones. Frente a condiciones de error, usa guarda {#if selectedRow} para evitar errores si no hay filas disponibles. La evidencia directa observada confirma que svelte_template de App.svelte renderiza TimePointTable y el panel lateral de controles OHLC/sliders.
+Respecto a su lógica e invariantes, modifica manualPoint.rows[idx][side].executed cuando idx >= 0. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios muta manualPoint en estado reactivo. Frente a condiciones de error, ignora la actualización si findIndex < 0. La evidencia directa observada confirma que updateManualExecuted actualiza manualPoint.rows[idx][side].executed.
 
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-71f52c41-0964-4b6b-8c8d-c59a21215638` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `9d9903341c29ca4525e5197639c61f04850819cdfaec7bcc1681fcb4e1903e97`. Como observación de auditoría adicional: Separa la vista principal (TimePointTable) de un panel de prueba lateral acotado para experimentar sin recargar el componente del gráfico.
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-2d5c33e2-5420-43c8-9d8c-b2b3bb9f7c0e` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `abd61925bd0cbf5098190f926ee14b8a41fa2175c4871bf818c8ddaab46d26fc`. Como observación de auditoría adicional: Actualiza ejecutado en el modo manual de 0.25.
+
+### `svelte_template` (`L57-L127`)
+
+Dentro de la dimensión `capabilities` (bloque `svelte_template` en las líneas 57-127), coordina TimePointTable con los controles de BTCUSDT 5m (paso anclado a OHLC) y el ejemplo manual. En cuanto a su contrato de entrada y salida, espera mode, btcCandle, manualPoint, computedPoint y selectedRow y devuelve interfaz interactiva del boceto footprint.
+
+Respecto a su lógica e invariantes, muestra selector de modo, dirección OHLC y control de paso objetivo en BTCUSDT o sliders de ejecución en modo manual. Opera bajo un modelo de ejecución `reactive_dom`, produciendo como efectos secundarios despacha cambios reactivos en el estado local. Frente a condiciones de error, guarda condicional por modo activo. La evidencia directa observada confirma que svelte_template renderiza TimePointTable, selector BTCUSDT/manual, slider de paso objetivo y resumen OHLC.
+
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-71f52c41-0964-4b6b-8c8d-c59a21215638` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `462a9ab3e4247248eb806be64a0ff6c8d42424a2890654259618fb2c36f8f287`. Como observación de auditoría adicional: Permite probar dinámicamente cómo el paso objetivo ajusta Δ sin perder los bordes exactos de open y close en BTCUSDT 5m.
 
