@@ -83,6 +83,27 @@ describe('buildOhlcAnchoredPoint', () => {
     expect(bodyRows[3].left.rank).toBe(1);
     expect(bodyRows[3].right.rank).toBe(1);
   });
+
+  it('applies half-open [low, high) rule routing exact bodyHigh tick to upper bucket when upper wick exists', () => {
+    const point = buildOhlcAnchoredPoint({
+      timeLabel: '18:50 UTC',
+      open: 100,
+      high: 105,
+      low: 100,
+      close: 102,
+      targetStep: 2,
+      ticks: [
+        { price: 100, left: { volume: 10, executed: 5 }, right: { volume: 10, executed: 5 } },
+        { price: 102, left: { volume: 20, executed: 10 }, right: { volume: 20, executed: 10 } }
+      ]
+    });
+
+    const bodyRow = point.rows.find((r) => r.zone === 'body')!;
+    const firstUpperWick = point.rows.find((r) => r.price === 102)!;
+    expect(bodyRow.left.volume).toBe(10);
+    expect(firstUpperWick.zone).toBe('upper_wick');
+    expect(firstUpperWick.left.volume).toBe(20);
+  });
 });
 
 describe('buildTimelinePoints', () => {

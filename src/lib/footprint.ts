@@ -141,16 +141,17 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
 
   for (const tick of input.ticks) {
     let k: number;
-    if (tick.price > bodyHigh + 1e-9) {
-      if (upperWickSteps === 0) continue;
-      const offset = Math.floor((tick.price - bodyHigh - 1e-9) / step);
+    if (tick.price >= bodyHigh - 1e-9 && upperWickSteps > 0) {
+      const offset = Math.floor((tick.price - bodyHigh + 1e-9) / step);
       k = nBody + clamp(offset, 0, upperWickSteps - 1);
+    } else if (tick.price > bodyHigh + 1e-9) {
+      continue;
     } else if (tick.price < bodyLow - 1e-9) {
       if (lowerWickSteps === 0) continue;
       const offset = Math.floor((bodyLow - tick.price - 1e-9) / step);
       k = -1 - clamp(offset, 0, lowerWickSteps - 1);
     } else if (nBody > 0) {
-      const offset = Math.floor((tick.price - bodyLow) / step);
+      const offset = Math.floor((tick.price - bodyLow + 1e-9) / step);
       k = clamp(offset, 0, nBody - 1);
     } else {
       continue;
