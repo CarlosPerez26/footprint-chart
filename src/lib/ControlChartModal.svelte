@@ -17,9 +17,13 @@
   const PAD_TOP = 20;
   const PAD_BOTTOM = 34;
   const PAD_LEFT = 18;
-  const POINT_STEP_X = 64;
+  const BASE_STEP_X = 64;
 
-  const svgWidth = $derived(Math.max(540, PAD_LEFT * 2 + Math.max(0, analysis.points.length - 1) * POINT_STEP_X + 24));
+  let zoom = $state(1);
+  const pointStepX = $derived(Math.max(22, Math.round(BASE_STEP_X * zoom)));
+  const svgWidth = $derived(
+    Math.max(540, PAD_LEFT * 2 + Math.max(0, analysis.points.length - 1) * pointStepX + 24)
+  );
 
   const yDomain = $derived.by(() => {
     const vals = [
@@ -29,10 +33,12 @@
       spec.centerLow,
       ...analysis.points.flatMap((p) => [p.high, p.low])
     ];
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
-    const pad = Math.max(2, (max - min) * 0.12);
-    return { min: min - pad, max: max + pad };
+    const rawMin = Math.min(...vals);
+    const rawMax = Math.max(...vals);
+    const baseSpan = Math.max(4, rawMax - rawMin);
+    const centerMid = (spec.centerLow + spec.centerHigh) / 2;
+    const zoomedHalfSpan = (baseSpan * 1.24) / 2 / zoom;
+    return { min: centerMid - zoomedHalfSpan, max: centerMid + zoomedHalfSpan };
   });
 
   function yFor(price: number): number {
@@ -42,7 +48,7 @@
   }
 
   function xFor(index: number): number {
-    return PAD_LEFT + index * POINT_STEP_X;
+    return PAD_LEFT + index * pointStepX;
   }
 
   const curvePath = $derived.by(() => {
@@ -67,6 +73,29 @@
     if (event.key === 'Escape') {
       onClose();
     }
+  }
+
+  function onWheelZoom(event: WheelEvent) {
+    event.preventDefault();
+    if (!viewportEl) return;
+
+    const rect = viewportEl.getBoundingClientRect();
+    const cursorOffset = event.clientX - rect.left;
+    const prevStep = pointStepX;
+    const worldX = viewportEl.scrollLeft + cursorOffset;
+
+    const factor = event.deltaY < 0 ? 1.15 : 0.87;
+    const nextZoom = Math.min(4, Math.max(0.4, Number((zoom * factor).toFixed(3))));
+    if (nextZoom === zoom) return;
+
+    zoom = nextZoom;
+    const nextStep = Math.max(22, Math.round(BASE_STEP_X * nextZoom));
+    const ratio = nextStep / prevStep;
+    requestAnimationFrame(() => {
+      if (viewportEl) {
+        viewportEl.scrollLeft = Math.max(0, worldX * ratio - cursorOffset);
+      }
+    });
   }
 </script>
 
@@ -123,7 +152,12 @@
         </span>
       </div>
 
-      <div class="control-viewport" bind:this={viewportEl} use:dragScroll>
+      <div
+        class="control-viewport"
+        bind:this={viewportEl}
+        use:dragScroll
+        onwheel={onWheelZoom}
+      >
         <svg width={svgWidth} height={SVG_HEIGHT} class="control-svg">
           <!-- Banda exterior (LCL - UCL) -->
           <rect
@@ -217,7 +251,9 @@
       </div>
     </div>
 
-    <p class="drag-hint">Arrastra horizontalmente con el clic presionado para recorrer el historial.</p>
+    <p class="drag-hint">
+      Arrastra horizontalmente con el clic presionado para recorrer el historial · Rueda del ratón para acercar o alejar ({Math.round(zoom * 100)}%).
+    </p>
   </div>
 </div>
 
