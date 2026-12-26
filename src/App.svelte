@@ -11,8 +11,8 @@
   }
 
   let route = $state<'single' | 'timeline'>(readRoute());
-  let executedOnlyMode = $state(false);
-  const mode = $derived<'book' | 'executed'>(executedOnlyMode ? 'executed' : 'book');
+  let bookMode = $state(false);
+  const mode = $derived<'book' | 'executed'>(bookMode ? 'book' : 'executed');
 
   function navigate(next: 'single' | 'timeline', event: MouseEvent) {
     event.preventDefault();
@@ -45,8 +45,8 @@
       Línea de tiempo
     </a>
     <label class="mode-toggle">
-      <input type="checkbox" bind:checked={executedOnlyMode} />
-      <span>Solo ejecutado (% del total de columna)</span>
+      <input type="checkbox" bind:checked={bookMode} />
+      <span>Mostrar libro disponible (% ejecutado / disponible)</span>
     </label>
   </nav>
 

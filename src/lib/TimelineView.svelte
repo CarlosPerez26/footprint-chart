@@ -6,7 +6,7 @@
     mode?: 'book' | 'executed';
   }
 
-  let { mode = 'book' }: Props = $props();
+  let { mode = 'executed' }: Props = $props();
 
   const entries = buildTimelinePoints();
   const PX_PER_UNIT = 5;

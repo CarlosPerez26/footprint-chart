@@ -12,7 +12,7 @@
 
   let {
     point,
-    mode = 'book',
+    mode = 'executed',
     selectedPrice = null,
     compact = false,
     showTime = true,
