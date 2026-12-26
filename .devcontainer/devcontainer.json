@@ -1,0 +1,8 @@
+{
+  "name": "dev-footprint-chart",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "workspaceFolder": "/workspace",
+  "forwardPorts": [5173]
+}
