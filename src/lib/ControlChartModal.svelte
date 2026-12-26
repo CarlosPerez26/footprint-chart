@@ -21,6 +21,7 @@
 
   let zoom = $state(1);
   const pointStepX = $derived(Math.max(12, Math.round(BASE_STEP_X * zoom)));
+  const candleWidth = $derived(Math.max(5, Math.min(18, Math.round(pointStepX * 0.45))));
   const svgWidth = $derived(
     Math.max(540, PAD_LEFT * 2 + Math.max(0, analysis.points.length - 1) * pointStepX + 24)
   );
@@ -49,13 +50,6 @@
   function xFor(index: number): number {
     return PAD_LEFT + index * pointStepX;
   }
-
-  const curvePath = $derived.by(() => {
-    if (analysis.points.length === 0) return '';
-    return analysis.points
-      .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${xFor(idx).toFixed(1)} ${yFor(p.close).toFixed(1)}`)
-      .join(' ');
-  });
 
   let viewportEl: HTMLDivElement | undefined = $state();
 
@@ -219,30 +213,32 @@
           />
 
           <g clip-path="url(#control-plot-clip)">
-            <!-- Curva de cierre histórico -->
-            {#if curvePath}
-              <path d={curvePath} fill="none" stroke="#e6edf3" stroke-width="2" stroke-linejoin="round" />
-            {/if}
-
-            <!-- Rango [low, high] y puntos por vela -->
+            <!-- Velas OHLC convencionales -->
             {#each analysis.points as p, idx (p.timeLabel)}
               {@const cx = xFor(idx)}
               {@const isSource = p.timeLabel === spec.sourceTimeLabel}
+              {@const isBull = p.close >= p.open}
+              {@const color = isBull ? '#2ea043' : '#f85149'}
+              {@const bodyTop = yFor(Math.max(p.open, p.close))}
+              {@const bodyBottom = yFor(Math.min(p.open, p.close))}
+              {@const bodyHeight = Math.max(2, bodyBottom - bodyTop)}
               <line
                 x1={cx}
                 x2={cx}
                 y1={yFor(p.high)}
                 y2={yFor(p.low)}
-                stroke={p.touchedCenter ? 'rgba(56, 139, 253, 0.55)' : 'rgba(139, 148, 158, 0.3)'}
-                stroke-width={isSource ? '2.5' : '1.5'}
+                stroke={color}
+                stroke-width={isSource ? '2' : '1.3'}
               />
-              <circle
-                cx={cx}
-                cy={yFor(p.close)}
-                r={isSource ? 4.5 : p.touchedCenter ? 3.5 : 2.5}
-                fill={isSource ? '#f0f6fc' : p.touchedCenter ? '#388bfd' : p.inLimits ? '#8b949e' : '#f85149'}
-                stroke={isSource ? '#388bfd' : 'none'}
-                stroke-width="2"
+              <rect
+                x={cx - candleWidth / 2}
+                y={bodyTop}
+                width={candleWidth}
+                height={bodyHeight}
+                rx="1"
+                fill={color}
+                stroke={isSource ? '#f0f6fc' : 'none'}
+                stroke-width={isSource ? '1.2' : '0'}
               />
             {/each}
           </g>
