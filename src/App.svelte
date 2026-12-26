@@ -74,7 +74,7 @@
           <h3>Barras (por celda)</h3>
           {#if mode === 'executed'}
             <ul>
-              <li><span class="swatch exec"></span> <strong>Relleno sólido:</strong> proporción frente al máximo ejecutado de su columna (la fila mayor ocupa el 100%)</li>
+              <li><span class="swatch exec"></span> <strong>Relleno sólido:</strong> proporción frente al máximo ejecutado de la vela (ambas columnas; la celda mayor ocupa el 100%)</li>
               <li><strong>Número:</strong> volumen absoluto realmente ejecutado en el escalón</li>
             </ul>
           {:else}
