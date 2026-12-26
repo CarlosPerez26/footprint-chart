@@ -24,10 +24,11 @@
   const colStride = $derived(colWidth + COL_GAP);
 
   const visibleRange = $derived.by(() => {
+    const usableWidth = Math.max(colWidth, viewportWidth - 110);
     const first = Math.max(0, Math.floor(scrollLeft / colStride));
     const last = Math.min(
       entries.length - 1,
-      Math.max(first, Math.floor((scrollLeft + Math.max(colWidth, viewportWidth) - 1) / colStride))
+      Math.max(first, Math.floor((scrollLeft + usableWidth - 1) / colStride))
     );
     return { first, last };
   });
@@ -132,7 +133,7 @@
   onscroll={onScroll}
 >
   <div class="plot-area">
-    <div class="plot-canvas" style:min-height={`${plotHeightPx}px`}>
+    <div class="plot-canvas" style:height={`${plotHeightPx}px`}>
       <div class="grid-lines" aria-hidden="true">
         {#each yTicks as tick (tick.value)}
           <div class="grid-line" style:top={`${tick.topPx}px`}></div>
@@ -158,7 +159,7 @@
       </div>
     </div>
 
-    <aside class="y-axis" aria-label="Eje vertical de nivel" style:min-height={`${plotHeightPx}px`}>
+    <aside class="y-axis" aria-label="Eje vertical de nivel" style:height={`${plotHeightPx}px`}>
       {#each yTicks as tick (tick.value)}
         <div class="y-tick" style:top={`${tick.topPx}px`}>
           <span class="y-mark"></span>
@@ -203,6 +204,7 @@
   .plot-area {
     display: flex;
     align-items: stretch;
+    width: max-content;
   }
 
   .plot-canvas {
@@ -210,7 +212,7 @@
     padding: 8px 12px 12px 4px;
     border-bottom: 1px solid #30363d;
     border-right: 1px solid #30363d;
-    overflow-y: hidden;
+    overflow: hidden;
   }
 
   .grid-lines {
@@ -240,9 +242,13 @@
   }
 
   .y-axis {
-    position: relative;
+    position: sticky;
+    right: 0;
+    z-index: 4;
     width: 78px;
     flex-shrink: 0;
+    background: #0b0f15;
+    border-left: 1px solid #30363d;
     border-bottom: 1px solid #30363d;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
@@ -268,6 +274,7 @@
   .x-axis-row {
     display: flex;
     align-items: stretch;
+    width: max-content;
   }
 
   .x-axis {
