@@ -116,7 +116,7 @@
   }
 
   .footprint-point.compact {
-    width: 280px;
+    width: 360px;
     padding: 8px;
   }
 
@@ -188,10 +188,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
     padding: 0 6px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
     line-height: 1;
+    white-space: nowrap;
   }
 
   .vol {
@@ -240,6 +242,7 @@
     z-index: 1;
     padding: 1px 4px;
     border-radius: 2px;
+    white-space: nowrap;
   }
 
   tr.zone-wick .price-val {

@@ -3,25 +3,29 @@
   import { buildTimelinePoints } from './timelineSample';
 
   const entries = buildTimelinePoints();
-  const ROW_HEIGHT_PX = 26;
-  const GRID_STEP = 5.3;
+  const PX_PER_UNIT = 5;
 
   const globalHigh = Math.max(...entries.map((e) => e.point.high));
   const globalLow = Math.min(...entries.map((e) => e.point.low));
-  const totalSteps = Math.max(1, Math.ceil((globalHigh - globalLow) / GRID_STEP));
-  const plotHeightPx = totalSteps * ROW_HEIGHT_PX + 16;
+  const yTickStep = 10;
+  const maxContentHeight = Math.max(
+    ...entries.map((e) => topOffsetPx(e.point.high) + e.point.rows.length * 26 + 24)
+  );
+  const plotHeightPx = Math.max(Math.ceil((globalHigh - globalLow) * PX_PER_UNIT) + 24, maxContentHeight);
 
-  const yTicks = Array.from({ length: Math.floor(totalSteps / 2) + 1 }, (_, i) => {
-    const idx = i * 2;
-    return {
-      topPx: idx * ROW_HEIGHT_PX + 8,
-      value: (globalHigh - idx * GRID_STEP).toFixed(2)
-    };
-  });
+  const yTicks = Array.from(
+    { length: Math.floor((globalHigh - globalLow) / yTickStep) + 1 },
+    (_, i) => {
+      const val = globalHigh - i * yTickStep;
+      return {
+        topPx: Math.round((globalHigh - val) * PX_PER_UNIT) + 8,
+        value: val.toFixed(2)
+      };
+    }
+  );
 
-  function topOffsetPx(pointHigh: number, step = GRID_STEP): number {
-    const stepsBelow = Math.max(0, Math.round((globalHigh - pointHigh) / step));
-    return stepsBelow * ROW_HEIGHT_PX;
+  function topOffsetPx(pointHigh: number): number {
+    return Math.max(0, Math.round((globalHigh - pointHigh) * PX_PER_UNIT));
   }
 </script>
 
@@ -38,7 +42,7 @@
         {#each entries as entry (entry.id)}
           <div
             class="timeline-col"
-            style:margin-top={`${topOffsetPx(entry.point.high, entry.point.step)}px`}
+            style:margin-top={`${topOffsetPx(entry.point.high)}px`}
           >
             <TimePointTable point={entry.point} compact={true} showFooter={false} />
           </div>
@@ -155,7 +159,7 @@
   }
 
   .x-tick {
-    width: 280px;
+    width: 360px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
