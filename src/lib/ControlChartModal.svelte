@@ -103,7 +103,12 @@
     tabindex="-1"
     onclick={(e) => e.stopPropagation()}
   >
-    <button type="button" class="close-btn" onclick={onClose} aria-label="Cerrar modal">×</button>
+    <div class="modal-top-bar">
+      <span class="touch-pill">
+        Toques al rango central: <strong>{analysis.touchedCenterCount}</strong> / {analysis.points.length}
+      </span>
+      <button type="button" class="close-btn" onclick={onClose} aria-label="Cerrar modal">×</button>
+    </div>
 
     <div class="chart-box">
       <div class="y-labels" style:height={`${SVG_HEIGHT}px`}>
@@ -222,24 +227,26 @@
               {@const bodyTop = yFor(Math.max(p.open, p.close))}
               {@const bodyBottom = yFor(Math.min(p.open, p.close))}
               {@const bodyHeight = Math.max(2, bodyBottom - bodyTop)}
-              <line
-                x1={cx}
-                x2={cx}
-                y1={yFor(p.high)}
-                y2={yFor(p.low)}
-                stroke={color}
-                stroke-width={isSource ? '2' : '1.3'}
-              />
-              <rect
-                x={cx - candleWidth / 2}
-                y={bodyTop}
-                width={candleWidth}
-                height={bodyHeight}
-                rx="1"
-                fill={color}
-                stroke={isSource ? '#f0f6fc' : 'none'}
-                stroke-width={isSource ? '1.2' : '0'}
-              />
+              <g opacity={isSource || p.touchedCenter ? 1 : 0.32}>
+                <line
+                  x1={cx}
+                  x2={cx}
+                  y1={yFor(p.high)}
+                  y2={yFor(p.low)}
+                  stroke={color}
+                  stroke-width={isSource ? '2' : '1.3'}
+                />
+                <rect
+                  x={cx - candleWidth / 2}
+                  y={bodyTop}
+                  width={candleWidth}
+                  height={bodyHeight}
+                  rx="1"
+                  fill={color}
+                  stroke={isSource ? '#f0f6fc' : p.touchedCenter ? '#58a6ff' : 'none'}
+                  stroke-width={isSource ? '1.3' : p.touchedCenter ? '0.9' : '0'}
+                />
+              </g>
             {/each}
           </g>
 
@@ -284,11 +291,24 @@
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   }
 
+  .modal-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .touch-pill {
+    font-size: 11px;
+    color: #8b949e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .touch-pill strong {
+    color: #58a6ff;
+  }
+
   .close-btn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 2;
     background: rgba(13, 17, 23, 0.85);
     border: 1px solid #30363d;
     color: #c9d1d9;

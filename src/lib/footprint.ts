@@ -155,9 +155,8 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
   const isNearDoji = bodyDiff > 1e-9 && bodyDiff < safeTarget * 0.6;
   const nBody = bodyDiff > 1e-9 ? (isNearDoji ? 1 : Math.max(1, Math.round(bodyDiff / safeTarget))) : 0;
   const step = nBody > 0 ? (isNearDoji ? safeTarget : bodyDiff / nBody) : safeTarget;
-  const effectiveBodyHigh = isNearDoji ? bodyLow + step : bodyHigh;
   const upperWickSteps =
-    input.high > effectiveBodyHigh + 1e-9 ? Math.ceil((input.high - effectiveBodyHigh - 1e-9) / step) : 0;
+    input.high > bodyHigh + 1e-9 ? Math.ceil((input.high - bodyHigh - 1e-9) / step) : 0;
   const lowerWickSteps = input.low < bodyLow - 1e-9 ? Math.ceil((bodyLow - input.low - 1e-9) / step) : 0;
   const isRangeLessDoji = nBody === 0 && upperWickSteps === 0 && lowerWickSteps === 0;
 
@@ -184,6 +183,43 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
       rightVol: 0,
       rightExec: 0
     });
+  } else if (isNearDoji) {
+    for (let k = upperWickSteps; k >= 1; k--) {
+      const lowEdge = bodyHigh + (k - 1) * step;
+      map.set(k, {
+        k,
+        lowEdge,
+        highEdge: lowEdge + step,
+        zone: 'upper_wick',
+        leftVol: 0,
+        leftExec: 0,
+        rightVol: 0,
+        rightExec: 0
+      });
+    }
+    map.set(0, {
+      k: 0,
+      lowEdge: bodyLow,
+      highEdge: bodyHigh,
+      zone: 'body',
+      leftVol: 0,
+      leftExec: 0,
+      rightVol: 0,
+      rightExec: 0
+    });
+    for (let k = -1; k >= -lowerWickSteps; k--) {
+      const lowEdge = bodyLow + k * step;
+      map.set(k, {
+        k,
+        lowEdge,
+        highEdge: lowEdge + step,
+        zone: 'lower_wick',
+        leftVol: 0,
+        leftExec: 0,
+        rightVol: 0,
+        rightExec: 0
+      });
+    }
   } else {
     for (let k = nBody + upperWickSteps - 1; k >= -lowerWickSteps; k--) {
       const lowEdge = bodyLow + k * step;
@@ -207,13 +243,63 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
     if (isRangeLessDoji) {
       if (tick.price >= bodyLow - 1e-9 && tick.price < bodyLow + step - 1e-9) {
         k = 0;
-      } else {
+      } else if (isNearDoji) {
+    for (let k = upperWickSteps; k >= 1; k--) {
+      const lowEdge = bodyHigh + (k - 1) * step;
+      map.set(k, {
+        k,
+        lowEdge,
+        highEdge: lowEdge + step,
+        zone: 'upper_wick',
+        leftVol: 0,
+        leftExec: 0,
+        rightVol: 0,
+        rightExec: 0
+      });
+    }
+    map.set(0, {
+      k: 0,
+      lowEdge: bodyLow,
+      highEdge: bodyHigh,
+      zone: 'body',
+      leftVol: 0,
+      leftExec: 0,
+      rightVol: 0,
+      rightExec: 0
+    });
+    for (let k = -1; k >= -lowerWickSteps; k--) {
+      const lowEdge = bodyLow + k * step;
+      map.set(k, {
+        k,
+        lowEdge,
+        highEdge: lowEdge + step,
+        zone: 'lower_wick',
+        leftVol: 0,
+        leftExec: 0,
+        rightVol: 0,
+        rightExec: 0
+      });
+    }
+  } else {
         continue;
       }
-    } else if (tick.price >= effectiveBodyHigh - 1e-9 && upperWickSteps > 0) {
-      const offset = Math.floor((tick.price - effectiveBodyHigh + 1e-9) / step);
+    } else if (isNearDoji) {
+      if (tick.price >= bodyHigh - 1e-9 && upperWickSteps > 0) {
+        const offset = Math.floor((tick.price - bodyHigh + 1e-9) / step);
+        k = 1 + clamp(offset, 0, upperWickSteps - 1);
+      } else if (tick.price > bodyHigh + 1e-9) {
+        continue;
+      } else if (tick.price < bodyLow - 1e-9) {
+        if (lowerWickSteps === 0) continue;
+        const offset = Math.floor((bodyLow - tick.price - 1e-9) / step);
+        k = -1 - clamp(offset, 0, lowerWickSteps - 1);
+      } else {
+        k = 0;
+      }
+    } else if (tick.price >= bodyHigh - 1e-9 && upperWickSteps > 0) {
+      const offset = Math.floor((tick.price - bodyHigh + 1e-9) / step);
       k = nBody + clamp(offset, 0, upperWickSteps - 1);
-    } else if (tick.price > effectiveBodyHigh + 1e-9) {
+    } else if (tick.price > bodyHigh + 1e-9) {
       continue;
     } else if (tick.price < bodyLow - 1e-9) {
       if (lowerWickSteps === 0) continue;
@@ -222,7 +308,44 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
     } else if (nBody > 0) {
       const offset = Math.floor((tick.price - bodyLow + 1e-9) / step);
       k = clamp(offset, 0, nBody - 1);
-    } else {
+    } else if (isNearDoji) {
+    for (let k = upperWickSteps; k >= 1; k--) {
+      const lowEdge = bodyHigh + (k - 1) * step;
+      map.set(k, {
+        k,
+        lowEdge,
+        highEdge: lowEdge + step,
+        zone: 'upper_wick',
+        leftVol: 0,
+        leftExec: 0,
+        rightVol: 0,
+        rightExec: 0
+      });
+    }
+    map.set(0, {
+      k: 0,
+      lowEdge: bodyLow,
+      highEdge: bodyHigh,
+      zone: 'body',
+      leftVol: 0,
+      leftExec: 0,
+      rightVol: 0,
+      rightExec: 0
+    });
+    for (let k = -1; k >= -lowerWickSteps; k--) {
+      const lowEdge = bodyLow + k * step;
+      map.set(k, {
+        k,
+        lowEdge,
+        highEdge: lowEdge + step,
+        zone: 'lower_wick',
+        leftVol: 0,
+        leftExec: 0,
+        rightVol: 0,
+        rightExec: 0
+      });
+    }
+  } else {
       continue;
     }
 
