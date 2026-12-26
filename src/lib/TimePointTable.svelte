@@ -36,9 +36,15 @@
             onclick={() => onSelectPrice?.(row.price)}
           >
             <td class="cell cell-left">
-              <div class="bar-track bar-track-left" title={`Ejecutado: ${row.left.executed} / Disponible: ${row.left.available}`}>
-                <div class="bar-available bar-available-left" style:width={`${row.left.availableBarPct}%`}>
-                  <div class="bar-executed bar-executed-left" style:width={`${row.left.executedInnerPct}%`}></div>
+              <div
+                class="bar-track bar-track-left"
+                title={`Ejecutado: ${row.left.executed} / Disponible: ${row.left.volume} (${row.left.executedPct}%)`}
+              >
+                <div
+                  class="bar-available bar-available-left"
+                  style:width={row.left.volume > 0 ? '100%' : '0%'}
+                >
+                  <div class="bar-executed bar-executed-left" style:width={`${row.left.executedPct}%`}></div>
                 </div>
               </div>
               <div class="cell-values">
@@ -50,9 +56,15 @@
             <td class="price-cell">{row.price.toFixed(2)}</td>
 
             <td class="cell cell-right">
-              <div class="bar-track bar-track-right" title={`Ejecutado: ${row.right.executed} / Disponible: ${row.right.available}`}>
-                <div class="bar-available bar-available-right" style:width={`${row.right.availableBarPct}%`}>
-                  <div class="bar-executed bar-executed-right" style:width={`${row.right.executedInnerPct}%`}></div>
+              <div
+                class="bar-track bar-track-right"
+                title={`Ejecutado: ${row.right.executed} / Disponible: ${row.right.volume} (${row.right.executedPct}%)`}
+              >
+                <div
+                  class="bar-available bar-available-right"
+                  style:width={row.right.volume > 0 ? '100%' : '0%'}
+                >
+                  <div class="bar-executed bar-executed-right" style:width={`${row.right.executedPct}%`}></div>
                 </div>
               </div>
               <div class="cell-values">
@@ -180,7 +192,7 @@
     overflow: hidden;
   }
 
-  /* Tono claro: disponible */
+  /* Tono claro: 100% del volumen disponible en esa celda */
   .bar-available-left {
     background: rgba(46, 160, 67, 0.28);
     justify-content: flex-end;
@@ -191,7 +203,7 @@
     justify-content: flex-start;
   }
 
-  /* Tono sólido: ejecutado dentro de lo disponible */
+  /* Tono sólido: porcentaje ejecutado dentro del 100% disponible */
   .bar-executed {
     height: 100%;
   }

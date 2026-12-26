@@ -44,22 +44,22 @@
         <h2>Nivel {selectedRow.price.toFixed(2)}</h2>
 
         <label>
-          <span>{computedPoint.leftLabel} ejecutado ({selectedRow.left.executed} / {selectedRow.left.available})</span>
+          <span>{computedPoint.leftLabel} ejecutado ({selectedRow.left.executed} / {selectedRow.left.volume})</span>
           <input
             type="range"
             min="0"
-            max={selectedRow.left.available}
+            max={selectedRow.left.volume}
             value={selectedRow.left.executed}
             oninput={(e) => updateSelectedExecuted('left', Number((e.currentTarget as HTMLInputElement).value))}
           />
         </label>
 
         <label>
-          <span>{computedPoint.rightLabel} ejecutado ({selectedRow.right.executed} / {selectedRow.right.available})</span>
+          <span>{computedPoint.rightLabel} ejecutado ({selectedRow.right.executed} / {selectedRow.right.volume})</span>
           <input
             type="range"
             min="0"
-            max={selectedRow.right.available}
+            max={selectedRow.right.volume}
             value={selectedRow.right.executed}
             oninput={(e) => updateSelectedExecuted('right', Number((e.currentTarget as HTMLInputElement).value))}
           />

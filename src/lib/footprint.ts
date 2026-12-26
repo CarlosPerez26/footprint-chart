@@ -1,7 +1,8 @@
 export interface CellInput {
+  /** Volumen disponible en el libro de órdenes para este nivel. */
   volume: number;
+  /** Volumen realmente ejecutado dentro del disponible. */
   executed: number;
-  available: number;
 }
 
 export interface PriceRowInput {
@@ -20,13 +21,8 @@ export interface TimePointInput {
 export interface CellMetrics {
   volume: number;
   executed: number;
-  available: number;
-  /** Percentage of executed vs available (0..100). */
+  /** Porcentaje ejecutado respecto al volumen disponible de la propia celda (0..100). */
   executedPct: number;
-  /** Outer bar width (0..100) normalized against max available in the time point. */
-  availableBarPct: number;
-  /** Inner executed bar width (0..100) inside the available bar. */
-  executedInnerPct: number;
 }
 
 export interface ComputedPriceRow {
@@ -39,7 +35,6 @@ export interface ComputedTimePoint {
   timeLabel: string;
   leftLabel: string;
   rightLabel: string;
-  maxAvailable: number;
   rows: ComputedPriceRow[];
 }
 
@@ -47,48 +42,30 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function computeCellMetrics(cell: CellInput, maxAvailable: number): CellMetrics {
+export function computeCellMetrics(cell: CellInput): CellMetrics {
   const safeVolume = Math.max(0, Number.isFinite(cell.volume) ? cell.volume : 0);
-  const safeAvailable = Math.max(0, Number.isFinite(cell.available) ? cell.available : 0);
-  const safeExecuted = clamp(Number.isFinite(cell.executed) ? cell.executed : 0, 0, safeAvailable);
-
-  const executedPct = safeAvailable > 0 ? Math.round((safeExecuted / safeAvailable) * 1000) / 10 : 0;
-  const availableBarPct = maxAvailable > 0 ? clamp((safeAvailable / maxAvailable) * 100, 0, 100) : 0;
-  const executedInnerPct = safeAvailable > 0 ? clamp((safeExecuted / safeAvailable) * 100, 0, 100) : 0;
+  const safeExecuted = clamp(Number.isFinite(cell.executed) ? cell.executed : 0, 0, safeVolume);
+  const executedPct = safeVolume > 0 ? Math.round((safeExecuted / safeVolume) * 1000) / 10 : 0;
 
   return {
     volume: safeVolume,
     executed: safeExecuted,
-    available: safeAvailable,
-    executedPct,
-    availableBarPct,
-    executedInnerPct
+    executedPct
   };
 }
 
-/** Computes sorted price rows (descending) and normalized two-tone bar metrics for one time point. */
+/** Ordena los niveles de precio de mayor a menor y calcula el % ejecutado por celda. */
 export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
   const sortedRows = [...input.rows].sort((a, b) => b.price - a.price);
-  let maxAvailable = 0;
-
-  for (const row of sortedRows) {
-    if (Number.isFinite(row.left.available)) {
-      maxAvailable = Math.max(maxAvailable, row.left.available);
-    }
-    if (Number.isFinite(row.right.available)) {
-      maxAvailable = Math.max(maxAvailable, row.right.available);
-    }
-  }
 
   return {
     timeLabel: input.timeLabel,
     leftLabel: input.leftLabel,
     rightLabel: input.rightLabel,
-    maxAvailable,
     rows: sortedRows.map((row) => ({
       price: row.price,
-      left: computeCellMetrics(row.left, maxAvailable),
-      right: computeCellMetrics(row.right, maxAvailable)
+      left: computeCellMetrics(row.left),
+      right: computeCellMetrics(row.right)
     }))
   };
 }
@@ -100,28 +77,28 @@ export const SAMPLE_TIME_POINT: TimePointInput = {
   rows: [
     {
       price: 102.5,
-      left: { volume: 320, executed: 140, available: 400 },
-      right: { volume: 680, executed: 510, available: 850 }
+      left: { volume: 320, executed: 140 },
+      right: { volume: 680, executed: 510 }
     },
     {
       price: 102.25,
-      left: { volume: 740, executed: 620, available: 900 },
-      right: { volume: 910, executed: 820, available: 1000 }
+      left: { volume: 740, executed: 620 },
+      right: { volume: 910, executed: 820 }
     },
     {
       price: 102.0,
-      left: { volume: 1250, executed: 1020, available: 1200 },
-      right: { volume: 540, executed: 270, available: 750 }
+      left: { volume: 1250, executed: 1020 },
+      right: { volume: 540, executed: 270 }
     },
     {
       price: 101.75,
-      left: { volume: 890, executed: 712, available: 890 },
-      right: { volume: 410, executed: 164, available: 620 }
+      left: { volume: 890, executed: 712 },
+      right: { volume: 410, executed: 164 }
     },
     {
       price: 101.5,
-      left: { volume: 460, executed: 230, available: 700 },
-      right: { volume: 210, executed: 63, available: 420 }
+      left: { volume: 460, executed: 230 },
+      right: { volume: 210, executed: 63 }
     }
   ]
 };
