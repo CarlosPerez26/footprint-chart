@@ -34,6 +34,24 @@
   let loading = $state(false);
   let statusText = $state('Cargando 24 velas cerradas de BTCUSDT...');
   let loadedOpenTimes = new Set<number>();
+  let lastSeenClosedEnd = $state<number | null>(null);
+
+  const INTERVAL_MS = 5 * 60 * 1000;
+  const CLOSE_GRACE_MS = 2500;
+
+  function latestClosedEndMs(nowMs = Date.now()): number {
+    return Math.floor((nowMs - CLOSE_GRACE_MS) / INTERVAL_MS) * INTERVAL_MS - 1;
+  }
+
+  function formatCountdown(nowMs = Date.now()): string {
+    const nextBoundary = Math.floor(nowMs / INTERVAL_MS) * INTERVAL_MS + INTERVAL_MS + CLOSE_GRACE_MS;
+    const sec = Math.max(0, Math.ceil((nextBoundary - nowMs) / 1000));
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  let countdownText = $state(formatCountdown());
 
   const CARD_TOP_PAD = 16;
   const minStep = $derived(Math.min(...entries.map((e) => e.point.step ?? 5)));
@@ -140,6 +158,8 @@
           point: buildOhlcAnchoredPoint(c)
         }));
         nextEndTime = data.nextEndTime;
+        lastSeenClosedEnd =
+          data.candles[data.candles.length - 1]?.closeTime ?? latestClosedEndMs();
         statusText = `BTCUSDT 5m · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
         syncModalHistory(entries);
         await focusLatestCandle();
@@ -168,6 +188,58 @@
     }
   }
 
+  async function refreshLatestClosed() {
+    if (loading) return;
+    loading = true;
+    try {
+      const res = await fetch('/api/candles?symbol=BTCUSDT&interval=5m&limit=24');
+      if (!res.ok) return;
+      const data = (await res.json()) as ApiCandlesResponse;
+      const fresh = data.candles.filter((c) => !loadedOpenTimes.has(c.openTime));
+      if (fresh.length === 0) {
+        lastSeenClosedEnd = latestClosedEndMs();
+        return;
+      }
+
+      const wasNearRight = frameEl
+        ? frameEl.scrollWidth - frameEl.clientWidth - frameEl.scrollLeft < 80
+        : false;
+
+      for (const c of fresh) loadedOpenTimes.add(c.openTime);
+      const appended: TimelineEntry[] = fresh.map((c) => ({
+        id: `${c.openTime}`,
+        point: buildOhlcAnchoredPoint(c)
+      }));
+      entries = [...entries, ...appended];
+      lastSeenClosedEnd =
+        data.candles[data.candles.length - 1]?.closeTime ?? latestClosedEndMs();
+      statusText = `BTCUSDT 5m · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
+      syncModalHistory(entries);
+
+      if (wasNearRight) {
+        await tick();
+        if (frameEl) {
+          frameEl.scrollLeft = Math.max(0, frameEl.scrollWidth - frameEl.clientWidth);
+        }
+      }
+    } finally {
+      loading = false;
+    }
+  }
+
+  $effect(() => {
+    const timer = setInterval(() => {
+      const now = Date.now();
+      countdownText = formatCountdown(now);
+      const currentClosed = latestClosedEndMs(now);
+      if (lastSeenClosedEnd !== null && currentClosed > lastSeenClosedEnd && !loading) {
+        void refreshLatestClosed();
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  });
+
   onMount(() => {
     void focusLatestCandle();
     void loadPage();
@@ -183,7 +255,10 @@
   >
     {loading ? 'Cargando...' : '← Cargar 24 anteriores'}
   </button>
-  <span class="cache-status">{statusText}</span>
+  <div class="toolbar-meta">
+    <span class="countdown-tag">Próximo cierre: {countdownText}</span>
+    <span class="cache-status">{statusText}</span>
+  </div>
 </div>
 
 <section
@@ -261,6 +336,19 @@
   .load-more-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  .toolbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .countdown-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #58a6ff;
   }
 
   .cache-status {
