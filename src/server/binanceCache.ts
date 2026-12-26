@@ -128,7 +128,7 @@ async function fetchAggTradesForWindow(
   const buckets = new Map<number, { leftExec: number; rightExec: number }>();
   let curStart = startTime;
 
-  for (let page = 0; page < 12; page++) {
+  for (let page = 0; page < 200; page++) {
     const url = `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${encodeURIComponent(
       symbol
     )}&startTime=${curStart}&endTime=${endTime}&limit=1000`;
@@ -140,7 +140,7 @@ async function fetchAggTradesForWindow(
     if (!Array.isArray(batch) || batch.length === 0) break;
 
     for (const tr of batch) {
-      const price = Math.round(Number(tr.p));
+      const price = Math.round(Number(tr.p) * 100) / 100;
       const qty = Number(tr.q);
       if (!Number.isFinite(price) || !Number.isFinite(qty) || qty <= 0) continue;
       let entry = buckets.get(price);

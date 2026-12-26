@@ -42,7 +42,7 @@ describe('binanceCache (SQLite + Binance pagination)', () => {
       return {
         ok: true,
         status: 200,
-        json: async () => [{ p: '49502', q: '2.5', T: baseOpen + 1000, m: true }]
+        json: async () => [{ p: '49502.4', q: '2.5', T: baseOpen + 1000, m: true }]
       };
     };
 
@@ -54,6 +54,7 @@ describe('binanceCache (SQLite + Binance pagination)', () => {
     });
 
     expect(first.candles.length).toBe(24);
+    expect(first.candles[0].ticks[0].price).toBe(49502.4);
     expect(first.fetchedCount).toBe(24);
     expect(first.cacheHits).toBe(0);
     expect(first.nextEndTime).toBe(baseOpen - 1);

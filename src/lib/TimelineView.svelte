@@ -32,9 +32,11 @@
   let entries = $state<TimelineEntry[]>(buildTimelinePoints());
   let nextEndTime = $state<number | null>(null);
   let loading = $state(false);
-  let statusText = $state('Cargando 24 velas cerradas de BTCUSDT...');
+  let statusText = $state('Cargando 24 velas cerradas...');
   let loadedOpenTimes = new Set<number>();
   let lastSeenClosedEnd = $state<number | null>(null);
+  let selectedDateTime = $state('');
+  let historicalMode = $state(false);
 
   const INTERVAL_MS = 5 * 60 * 1000;
   const CLOSE_GRACE_MS = 2500;
@@ -141,7 +143,7 @@
     }
   }
 
-  async function loadPage(endTime?: number) {
+  async function loadPage(endTime?: number, replaceAll = false) {
     if (loading) return;
     loading = true;
     try {
@@ -151,16 +153,17 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as ApiCandlesResponse;
 
-      if (!endTime) {
+      if (!endTime || replaceAll) {
         loadedOpenTimes = new Set(data.candles.map((c) => c.openTime));
         entries = data.candles.map((c) => ({
           id: `${c.openTime}`,
           point: buildOhlcAnchoredPoint(c)
         }));
         nextEndTime = data.nextEndTime;
+        historicalMode = Boolean(replaceAll && endTime);
         lastSeenClosedEnd =
           data.candles[data.candles.length - 1]?.closeTime ?? latestClosedEndMs();
-        statusText = `BTCUSDT 5m · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
+        statusText = `${data.symbol} ${data.interval} · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
         syncModalHistory(entries);
         await focusLatestCandle();
       } else {
@@ -174,7 +177,7 @@
         const prevScrollLeft = frameEl?.scrollLeft ?? 0;
         entries = [...prepended, ...entries];
         nextEndTime = data.nextEndTime;
-        statusText = `BTCUSDT 5m · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
+        statusText = `${data.symbol} ${data.interval} · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
         syncModalHistory(entries);
         await tick();
         if (frameEl && prepended.length > 0) {
@@ -186,6 +189,19 @@
     } finally {
       loading = false;
     }
+  }
+
+  function jumpToDate() {
+    if (!selectedDateTime) return;
+    const ms = new Date(selectedDateTime).getTime();
+    if (!Number.isFinite(ms)) return;
+    void loadPage(ms, true);
+  }
+
+  function returnToLive() {
+    selectedDateTime = '';
+    historicalMode = false;
+    void loadPage(undefined, true);
   }
 
   async function refreshLatestClosed() {
@@ -232,7 +248,7 @@
       const now = Date.now();
       countdownText = formatCountdown(now);
       const currentClosed = latestClosedEndMs(now);
-      if (lastSeenClosedEnd !== null && currentClosed > lastSeenClosedEnd && !loading) {
+      if (!historicalMode && lastSeenClosedEnd !== null && currentClosed > lastSeenClosedEnd && !loading) {
         void refreshLatestClosed();
       }
     }, 1000);
@@ -247,16 +263,44 @@
 </script>
 
 <div class="timeline-toolbar">
-  <button
-    type="button"
-    class="load-more-btn"
-    disabled={loading || !nextEndTime}
-    onclick={() => nextEndTime && loadPage(nextEndTime)}
-  >
-    {loading ? 'Cargando...' : '← Cargar 24 anteriores'}
-  </button>
+  <div class="toolbar-controls">
+    <button
+      type="button"
+      class="load-more-btn"
+      disabled={loading || !nextEndTime}
+      onclick={() => nextEndTime && loadPage(nextEndTime)}
+    >
+      {loading ? 'Cargando...' : '← Cargar 24 anteriores'}
+    </button>
+
+    <form
+      class="date-picker-form"
+      onsubmit={(e) => {
+        e.preventDefault();
+        jumpToDate();
+      }}
+    >
+      <input
+        type="datetime-local"
+        class="date-input"
+        bind:value={selectedDateTime}
+        aria-label="Seleccionar fecha y hora histórica"
+      />
+      <button type="submit" class="load-more-btn" disabled={loading || !selectedDateTime}>
+        Ir a fecha
+      </button>
+      {#if historicalMode}
+        <button type="button" class="load-more-btn" disabled={loading} onclick={returnToLive}>
+          Volver a actual
+        </button>
+      {/if}
+    </form>
+  </div>
+
   <div class="toolbar-meta">
-    <span class="countdown-tag">Próximo cierre: {countdownText}</span>
+    {#if !historicalMode}
+      <span class="countdown-tag">Próximo cierre: {countdownText}</span>
+    {/if}
     <span class="cache-status">{statusText}</span>
   </div>
 </div>
@@ -312,9 +356,34 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     width: 100%;
     margin-bottom: 10px;
+  }
+
+  .toolbar-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .date-picker-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .date-input {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme: dark;
   }
 
   .load-more-btn {
