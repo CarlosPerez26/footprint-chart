@@ -12,6 +12,10 @@
   function formatNumber(n: number): string {
     return n.toLocaleString('es-ES');
   }
+
+  function formatRankPct(rank: number | null, pct: number): string {
+    return rank !== null ? `#${rank} / ${pct}%` : `- / ${pct}%`;
+  }
 </script>
 
 <section
@@ -33,12 +37,14 @@
         >
           <td class="cell">
             <div
-              class="bar bar-left"
+              class={{ bar: true, 'bar-left': true, 'top-exec': row.left.rank === 1 }}
               title={`Ejecutado: ${row.left.executed} / ${row.left.volume} (${row.left.executedPct}%)`}
             >
               <div class="bar-fill" style:width={`${row.left.executedPct}%`}></div>
               <div class="bar-text">
-                <span class="pct">{row.left.executedPct}%</span>
+                <span class={{ pct: true, 'pct-top': row.left.rank === 1 }}>
+                  {formatRankPct(row.left.rank, row.left.executedPct)}
+                </span>
                 <span class="vol">{formatNumber(row.left.volume)}</span>
               </div>
             </div>
@@ -51,13 +57,15 @@
 
           <td class="cell">
             <div
-              class="bar bar-right"
+              class={{ bar: true, 'bar-right': true, 'top-exec': row.right.rank === 1 }}
               title={`Ejecutado: ${row.right.executed} / ${row.right.volume} (${row.right.executedPct}%)`}
             >
               <div class="bar-fill" style:width={`${row.right.executedPct}%`}></div>
               <div class="bar-text">
                 <span class="vol">{formatNumber(row.right.volume)}</span>
-                <span class="pct">{row.right.executedPct}%</span>
+                <span class={{ pct: true, 'pct-top': row.right.rank === 1 }}>
+                  {formatRankPct(row.right.rank, row.right.executedPct)}
+                </span>
               </div>
             </div>
           </td>
@@ -81,7 +89,7 @@
     border: 1px solid #21262d;
     border-radius: 8px;
     padding: 10px;
-    width: 360px;
+    width: 400px;
     color: #e6edf3;
     user-select: none;
   }
@@ -168,6 +176,15 @@
   .pct {
     color: #b1bac4;
     font-size: 10px;
+  }
+
+  .pct-top {
+    color: #f0f6fc;
+    font-weight: 700;
+  }
+
+  .bar.top-exec {
+    box-shadow: inset 0 0 0 1px rgba(240, 246, 252, 0.35);
   }
 
   .price-col {

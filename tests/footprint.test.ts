@@ -34,5 +34,25 @@ describe('computeTimePoint', () => {
     expect(computed.rows[4].isBodyBottom).toBe(true);
     expect(computed.rows[6].zone).toBe('lower_wick');
     expect(computed.rows[3].left.executedPct).toBe(81.6);
+    expect(computed.rows[3].left.rank).toBe(1);
+  });
+
+  it('ranks cells by executed volume rather than available order-book volume', () => {
+    const point = computeTimePoint({
+      timeLabel: '10:35',
+      open: 100,
+      high: 101,
+      low: 100,
+      close: 101,
+      rows: [
+        { price: 101, left: { volume: 1000, executed: 100 }, right: { volume: 400, executed: 360 } },
+        { price: 100, left: { volume: 500, executed: 0 }, right: { volume: 300, executed: 240 } }
+      ]
+    });
+
+    expect(point.rows[0].right.rank).toBe(1);
+    expect(point.rows[1].right.rank).toBe(2);
+    expect(point.rows[0].left.rank).toBe(3);
+    expect(point.rows[1].left.rank).toBeNull();
   });
 });

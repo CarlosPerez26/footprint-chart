@@ -25,6 +25,8 @@ export interface CellMetrics {
   executed: number;
   /** Porcentaje ejecutado respecto al volumen disponible de la propia celda (0..100). */
   executedPct: number;
+  /** Puesto en la vela ordenado por volumen realmente ejecutado (1 = mayor ejecutado). */
+  rank: number | null;
 }
 
 export type CandleZone = 'upper_wick' | 'body' | 'lower_wick';
@@ -60,11 +62,12 @@ export function computeCellMetrics(cell: CellInput): CellMetrics {
   return {
     volume: safeVolume,
     executed: safeExecuted,
-    executedPct
+    executedPct,
+    rank: null
   };
 }
 
-/** Ordena los niveles de precio de mayor a menor y clasifica cuerpo y mechas según OHLC. */
+/** Ordena los niveles de precio de mayor a menor, clasifica cuerpo/mechas y asigna ranking por ejecutado. */
 export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
   const sortedRows = [...input.rows].sort((a, b) => b.price - a.price);
   const bodyHigh = Math.max(input.open, input.close);
@@ -77,6 +80,38 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
     return 'body';
   });
 
+  const computedRows: ComputedPriceRow[] = sortedRows.map((row, idx) => {
+    const zone = zones[idx];
+    const prevZone = idx > 0 ? zones[idx - 1] : null;
+    const nextZone = idx < zones.length - 1 ? zones[idx + 1] : null;
+
+    return {
+      price: row.price,
+      zone,
+      isBodyTop: zone === 'body' && prevZone !== 'body',
+      isBodyBottom: zone === 'body' && nextZone !== 'body',
+      left: computeCellMetrics(row.left),
+      right: computeCellMetrics(row.right)
+    };
+  });
+
+  const rankedCells: CellMetrics[] = [];
+  for (const row of computedRows) {
+    if (row.left.executed > 0) rankedCells.push(row.left);
+    if (row.right.executed > 0) rankedCells.push(row.right);
+  }
+  rankedCells.sort((a, b) => b.executed - a.executed);
+
+  let currentRank = 0;
+  let prevExecuted = -1;
+  for (let i = 0; i < rankedCells.length; i++) {
+    if (rankedCells[i].executed !== prevExecuted) {
+      currentRank = i + 1;
+      prevExecuted = rankedCells[i].executed;
+    }
+    rankedCells[i].rank = currentRank;
+  }
+
   return {
     timeLabel: input.timeLabel,
     open: input.open,
@@ -84,20 +119,7 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
     low: input.low,
     close: input.close,
     isBullish,
-    rows: sortedRows.map((row, idx) => {
-      const zone = zones[idx];
-      const prevZone = idx > 0 ? zones[idx - 1] : null;
-      const nextZone = idx < zones.length - 1 ? zones[idx + 1] : null;
-
-      return {
-        price: row.price,
-        zone,
-        isBodyTop: zone === 'body' && prevZone !== 'body',
-        isBodyBottom: zone === 'body' && nextZone !== 'body',
-        left: computeCellMetrics(row.left),
-        right: computeCellMetrics(row.right)
-      };
-    })
+    rows: computedRows
   };
 }
 
