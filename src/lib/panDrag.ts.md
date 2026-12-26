@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/lib/panDrag.ts`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/panDrag.ts` en la referencia Git `2fcdf9b` (huella física SHA-256 `dd282499c13c91a2b82d0a885591d9afdb1167c6137e8f00182c8870f5a30822`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `supported`. Consolida 1 afirmación, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/panDrag.ts` en la referencia Git `53f292a` (huella física SHA-256 `dd282499c13c91a2b82d0a885591d9afdb1167c6137e8f00182c8870f5a30822`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `supported`. Consolida 1 afirmación, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 ## Comprensión y Auditoría Vigente
 
