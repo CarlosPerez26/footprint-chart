@@ -32,12 +32,11 @@
       spec.lowerLimit,
       spec.candleLow,
       spec.centerHigh,
-      spec.centerLow,
-      ...analysis.points.flatMap((p) => [p.high, p.low])
+      spec.centerLow
     ];
     const min = Math.min(...vals);
     const max = Math.max(...vals);
-    const pad = Math.max(2, (max - min) * 0.12);
+    const pad = Math.max(0.5, (max - min) * 0.06);
     return { min: min - pad, max: max + pad };
   });
 
@@ -141,6 +140,12 @@
         onwheel={onWheelZoom}
       >
         <svg width={svgWidth} height={SVG_HEIGHT} class="control-svg">
+          <defs>
+            <clipPath id="control-plot-clip">
+              <rect x="0" y="0" width={svgWidth} height={SVG_HEIGHT - PAD_BOTTOM + 6} />
+            </clipPath>
+          </defs>
+
           <!-- Banda exterior (LCL - UCL) -->
           <rect
             x="0"
@@ -213,31 +218,38 @@
             stroke-dasharray="3 3"
           />
 
-          <!-- Curva de cierre histórico -->
-          {#if curvePath}
-            <path d={curvePath} fill="none" stroke="#e6edf3" stroke-width="2" stroke-linejoin="round" />
-          {/if}
+          <g clip-path="url(#control-plot-clip)">
+            <!-- Curva de cierre histórico -->
+            {#if curvePath}
+              <path d={curvePath} fill="none" stroke="#e6edf3" stroke-width="2" stroke-linejoin="round" />
+            {/if}
 
-          <!-- Rango [low, high] y puntos por vela -->
+            <!-- Rango [low, high] y puntos por vela -->
+            {#each analysis.points as p, idx (p.timeLabel)}
+              {@const cx = xFor(idx)}
+              {@const isSource = p.timeLabel === spec.sourceTimeLabel}
+              <line
+                x1={cx}
+                x2={cx}
+                y1={yFor(p.high)}
+                y2={yFor(p.low)}
+                stroke={p.touchedCenter ? 'rgba(56, 139, 253, 0.55)' : 'rgba(139, 148, 158, 0.3)'}
+                stroke-width={isSource ? '2.5' : '1.5'}
+              />
+              <circle
+                cx={cx}
+                cy={yFor(p.close)}
+                r={isSource ? 4.5 : p.touchedCenter ? 3.5 : 2.5}
+                fill={isSource ? '#f0f6fc' : p.touchedCenter ? '#388bfd' : p.inLimits ? '#8b949e' : '#f85149'}
+                stroke={isSource ? '#388bfd' : 'none'}
+                stroke-width="2"
+              />
+            {/each}
+          </g>
+
           {#each analysis.points as p, idx (p.timeLabel)}
             {@const cx = xFor(idx)}
             {@const isSource = p.timeLabel === spec.sourceTimeLabel}
-            <line
-              x1={cx}
-              x2={cx}
-              y1={yFor(p.high)}
-              y2={yFor(p.low)}
-              stroke={p.touchedCenter ? 'rgba(56, 139, 253, 0.55)' : 'rgba(139, 148, 158, 0.3)'}
-              stroke-width={isSource ? '2.5' : '1.5'}
-            />
-            <circle
-              cx={cx}
-              cy={yFor(p.close)}
-              r={isSource ? 4.5 : p.touchedCenter ? 3.5 : 2.5}
-              fill={isSource ? '#f0f6fc' : p.touchedCenter ? '#388bfd' : p.inLimits ? '#8b949e' : '#f85149'}
-              stroke={isSource ? '#388bfd' : 'none'}
-              stroke-width="2"
-            />
             <text
               x={cx}
               y={SVG_HEIGHT - 10}
