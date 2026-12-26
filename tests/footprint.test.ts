@@ -81,6 +81,11 @@ describe('computeTimePoint', () => {
     expect(point.rows[1].left.executedSharePct).toBe(75);
     expect(point.rows[0].right.executedSharePct).toBe(75);
     expect(point.rows[1].right.executedSharePct).toBe(25);
+
+    expect(point.rows[0].left.executedMaxPct).toBe(33.3);
+    expect(point.rows[1].left.executedMaxPct).toBe(100);
+    expect(point.rows[0].right.executedMaxPct).toBe(100);
+    expect(point.rows[1].right.executedMaxPct).toBe(33.3);
   });
 });
 

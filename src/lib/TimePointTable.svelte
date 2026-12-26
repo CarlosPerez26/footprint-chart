@@ -56,7 +56,7 @@
             >
               <div
                 class="bar-fill"
-                style:width={`${mode === 'executed' ? row.left.executedSharePct : row.left.executedPct}%`}
+                style:width={`${mode === 'executed' ? row.left.executedMaxPct : row.left.executedPct}%`}
               ></div>
               <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
                 {#if mode === 'executed'}
@@ -83,7 +83,7 @@
             >
               <div
                 class="bar-fill"
-                style:width={`${mode === 'executed' ? row.right.executedSharePct : row.right.executedPct}%`}
+                style:width={`${mode === 'executed' ? row.right.executedMaxPct : row.right.executedPct}%`}
               ></div>
               <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
                 {#if mode === 'executed'}

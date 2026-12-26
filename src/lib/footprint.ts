@@ -38,6 +38,8 @@ export interface CellMetrics {
   executedPct: number;
   /** Participación porcentual de lo ejecutado en esta celda respecto al total ejecutado de su columna (0..100). */
   executedSharePct: number;
+  /** Proporción porcentual de lo ejecutado respecto al máximo ejecutado de su columna (0..100). */
+  executedMaxPct: number;
   /** Puesto independiente en su columna ordenado por volumen realmente ejecutado. */
   rank: number | null;
 }
@@ -84,15 +86,19 @@ export function computeCellMetrics(cell: CellInput): CellMetrics {
     executed: roundTo(safeExecuted, 3),
     executedPct,
     executedSharePct: 0,
+    executedMaxPct: 0,
     rank: null
   };
 }
 
-function assignColumnSharePcts(cells: CellMetrics[]): void {
+function assignColumnStats(cells: CellMetrics[]): void {
   const totalExecuted = cells.reduce((acc, c) => acc + c.executed, 0);
+  const maxExecuted = cells.reduce((acc, c) => Math.max(acc, c.executed), 0);
   for (const cell of cells) {
     cell.executedSharePct =
       totalExecuted > 0 ? Math.round((cell.executed / totalExecuted) * 1000) / 10 : 0;
+    cell.executedMaxPct =
+      maxExecuted > 0 ? Math.round((cell.executed / maxExecuted) * 1000) / 10 : 0;
   }
 }
 
@@ -188,8 +194,8 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
 
   const leftCells = computedRows.map((r) => r.left);
   const rightCells = computedRows.map((r) => r.right);
-  assignColumnSharePcts(leftCells);
-  assignColumnSharePcts(rightCells);
+  assignColumnStats(leftCells);
+  assignColumnStats(rightCells);
   assignColumnRanks(leftCells);
   assignColumnRanks(rightCells);
 
@@ -236,8 +242,8 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
 
   const leftCells = computedRows.map((r) => r.left);
   const rightCells = computedRows.map((r) => r.right);
-  assignColumnSharePcts(leftCells);
-  assignColumnSharePcts(rightCells);
+  assignColumnStats(leftCells);
+  assignColumnStats(rightCells);
   assignColumnRanks(leftCells);
   assignColumnRanks(rightCells);
 
