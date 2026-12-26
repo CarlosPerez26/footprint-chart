@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/lib/timelineSample.ts`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/timelineSample.ts` en la referencia Git `e70230d` (huella física SHA-256 `8992dd3f8d2eda3033378eccf0a674af216bd875a7bc97f9fc27eed6baa51c25`). Ejes de estado: `knowledge_validity`: `stale`, `investigation_coverage`: `partially_investigated`, `extraction_capability`: `supported`. Consolida 2 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/timelineSample.ts` en la referencia Git `3ac40ab` (huella física SHA-256 `8992dd3f8d2eda3033378eccf0a674af216bd875a7bc97f9fc27eed6baa51c25`). Ejes de estado: `knowledge_validity`: `stale`, `investigation_coverage`: `partially_investigated`, `extraction_capability`: `supported`. Consolida 2 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 ## Comprensión y Auditoría Vigente
 

@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/lib/controlHistory.ts`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/controlHistory.ts` en la referencia Git `e70230d` (huella física SHA-256 `bd975086aa6a9e1b0a5103d631654c0223e5967cc8499a58a50ecf0ac63c643c`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `supported`. Consolida 1 afirmación, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/controlHistory.ts` en la referencia Git `3ac40ab` (huella física SHA-256 `bd975086aa6a9e1b0a5103d631654c0223e5967cc8499a58a50ecf0ac63c643c`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `supported`. Consolida 1 afirmación, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 ## Comprensión y Auditoría Vigente
 
