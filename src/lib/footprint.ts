@@ -152,9 +152,12 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
   const bodyDiff = bodyHigh - bodyLow;
   const safeTarget = Math.max(0.01, input.targetStep);
 
-  const nBody = bodyDiff > 1e-9 ? Math.max(1, Math.round(bodyDiff / safeTarget)) : 0;
-  const step = nBody > 0 ? bodyDiff / nBody : safeTarget;
-  const upperWickSteps = input.high > bodyHigh + 1e-9 ? Math.ceil((input.high - bodyHigh - 1e-9) / step) : 0;
+  const isNearDoji = bodyDiff > 1e-9 && bodyDiff < safeTarget * 0.6;
+  const nBody = bodyDiff > 1e-9 ? (isNearDoji ? 1 : Math.max(1, Math.round(bodyDiff / safeTarget))) : 0;
+  const step = nBody > 0 ? (isNearDoji ? safeTarget : bodyDiff / nBody) : safeTarget;
+  const effectiveBodyHigh = isNearDoji ? bodyLow + step : bodyHigh;
+  const upperWickSteps =
+    input.high > effectiveBodyHigh + 1e-9 ? Math.ceil((input.high - effectiveBodyHigh - 1e-9) / step) : 0;
   const lowerWickSteps = input.low < bodyLow - 1e-9 ? Math.ceil((bodyLow - input.low - 1e-9) / step) : 0;
   const isRangeLessDoji = nBody === 0 && upperWickSteps === 0 && lowerWickSteps === 0;
 
@@ -207,10 +210,10 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
       } else {
         continue;
       }
-    } else if (tick.price >= bodyHigh - 1e-9 && upperWickSteps > 0) {
-      const offset = Math.floor((tick.price - bodyHigh + 1e-9) / step);
+    } else if (tick.price >= effectiveBodyHigh - 1e-9 && upperWickSteps > 0) {
+      const offset = Math.floor((tick.price - effectiveBodyHigh + 1e-9) / step);
       k = nBody + clamp(offset, 0, upperWickSteps - 1);
-    } else if (tick.price > bodyHigh + 1e-9) {
+    } else if (tick.price > effectiveBodyHigh + 1e-9) {
       continue;
     } else if (tick.price < bodyLow - 1e-9) {
       if (lowerWickSteps === 0) continue;

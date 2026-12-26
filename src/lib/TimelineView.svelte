@@ -14,7 +14,8 @@
 
   const entries = buildTimelinePoints();
   const CARD_TOP_PAD = 16;
-  const PX_PER_UNIT = 4.6;
+  const minStep = Math.min(...entries.map((e) => e.point.step ?? 5));
+  const PX_PER_UNIT = Math.max(4.6, Math.ceil((20 / Math.max(1, minStep)) * 10) / 10);
 
   let frameEl: HTMLElement | undefined = $state();
 

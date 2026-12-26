@@ -157,6 +157,22 @@ describe('buildOhlcAnchoredPoint', () => {
     expect(point.rows[0].left.executed).toBe(25);
     expect(point.rows[0].right.executed).toBe(15);
   });
+
+  it('uses targetStep for near-doji candles (bodyDiff < 60% of targetStep) to avoid sub-tick fragmentation', () => {
+    const point = buildOhlcAnchoredPoint({
+      timeLabel: '20:15 UTC',
+      open: 49367.4,
+      high: 49376.9,
+      low: 49332.7,
+      close: 49368.0,
+      targetStep: 5.0,
+      ticks: [{ price: 49368, left: { volume: 20, executed: 10 }, right: { volume: 20, executed: 12 } }]
+    });
+
+    expect(point.step).toBe(5);
+    expect(point.rows.filter((r) => r.zone === 'body').length).toBe(1);
+    expect(point.rows.length).toBeLessThan(15);
+  });
 });
 
 describe('controlChart', () => {
