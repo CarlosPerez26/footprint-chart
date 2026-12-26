@@ -106,35 +106,11 @@
     class="modal-card"
     role="dialog"
     aria-modal="true"
-    aria-label="Gráfica de control de nivel"
+    aria-label="Gráfica de control"
     tabindex="-1"
     onclick={(e) => e.stopPropagation()}
   >
-    <header class="modal-header">
-      <div>
-        <h2>Gráfica de control · {spec.sourceTimeLabel}</h2>
-        <p class="subtitle">
-          Centro: <code>[{spec.centerLow.toFixed(2)}, {spec.centerHigh.toFixed(2)})</code> ·
-          Límites: <code>{spec.lowerLimit.toFixed(2)} – {spec.upperLimit.toFixed(2)}</code>
-        </p>
-      </div>
-      <button type="button" class="close-btn" onclick={onClose} aria-label="Cerrar modal">×</button>
-    </header>
-
-    <div class="kpis">
-      <div class="kpi">
-        <span class="kpi-label">Dentro de límites</span>
-        <strong>{analysis.withinLimitsCount} / {analysis.points.length}</strong>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">Tocando centro</span>
-        <strong>{analysis.touchedCenterCount}</strong>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">En rango + centro</span>
-        <strong>{analysis.inRangeAndTouchedCount}</strong>
-      </div>
-    </div>
+    <button type="button" class="close-btn" onclick={onClose} aria-label="Cerrar modal">×</button>
 
     <div class="chart-box">
       <div class="y-labels" style:height={`${SVG_HEIGHT}px`}>
@@ -250,10 +226,6 @@
         </svg>
       </div>
     </div>
-
-    <p class="drag-hint">
-      Arrastra horizontalmente con el clic presionado para recorrer el historial · Rueda del ratón para acercar o alejar ({Math.round(zoom * 100)}%).
-    </p>
   </div>
 </div>
 
@@ -270,43 +242,28 @@
   }
 
   .modal-card {
+    position: relative;
     background: #0d1117;
     border: 1px solid #30363d;
     border-radius: 10px;
     width: min(860px, 100%);
-    padding: 16px;
+    padding: 12px;
     color: #e6edf3;
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   }
 
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-
-  .modal-header h2 {
-    margin: 0;
-    font-size: 15px;
-    color: #f0f6fc;
-  }
-
-  .subtitle {
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: #8b949e;
-  }
-
   .close-btn {
-    background: transparent;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    background: rgba(13, 17, 23, 0.85);
     border: 1px solid #30363d;
     color: #c9d1d9;
     border-radius: 6px;
-    width: 28px;
-    height: 28px;
-    font-size: 18px;
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
     line-height: 1;
     cursor: pointer;
   }
@@ -314,33 +271,6 @@
   .close-btn:hover {
     color: #f0f6fc;
     border-color: #8b949e;
-  }
-
-  .kpis {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-
-  .kpi {
-    background: #161b22;
-    border: 1px solid #21262d;
-    border-radius: 6px;
-    padding: 6px 10px;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 12px;
-  }
-
-  .kpi-label {
-    color: #8b949e;
-  }
-
-  .kpi strong {
-    color: #f0f6fc;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   .chart-box {
@@ -403,11 +333,5 @@
   .x-label.x-source {
     fill: #f0f6fc;
     font-weight: 700;
-  }
-
-  .drag-hint {
-    margin: 8px 0 0;
-    font-size: 11px;
-    color: #6e7681;
   }
 </style>
