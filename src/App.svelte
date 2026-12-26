@@ -3,7 +3,7 @@
   import TimePointTable from './lib/TimePointTable.svelte';
   import TimelineView from './lib/TimelineView.svelte';
   import { BTCUSDT_5M_SAMPLE } from './lib/btcSample';
-  import { buildControlSpec, type ControlChartSpec } from './lib/controlChart';
+  import { buildControlSpec, type ControlChartSpec, type ControlHistoryPoint } from './lib/controlChart';
   import { CONTROL_HISTORY_SERIES } from './lib/controlHistory';
   import { buildOhlcAnchoredPoint, type ComputedPriceRow, type ComputedTimePoint } from './lib/footprint';
 
@@ -17,6 +17,7 @@
   let bookMode = $state(false);
   const mode = $derived<'book' | 'executed'>(bookMode ? 'book' : 'executed');
   let activeControlSpec = $state<ControlChartSpec | null>(null);
+  let modalHistory = $state<ControlHistoryPoint[]>(CONTROL_HISTORY_SERIES);
 
   function handleInspectRow(row: ComputedPriceRow, point: ComputedTimePoint) {
     activeControlSpec = buildControlSpec(row, point);
@@ -60,7 +61,11 @@
 
   {#if route === 'timeline'}
     <main class="timeline-layout">
-      <TimelineView {mode} onInspectRow={handleInspectRow} />
+      <TimelineView
+        {mode}
+        onInspectRow={handleInspectRow}
+        onHistoryChange={(pts) => (modalHistory = pts)}
+      />
     </main>
   {:else}
     <main class="layout">
@@ -116,7 +121,7 @@
   {#if activeControlSpec}
     <ControlChartModal
       spec={activeControlSpec}
-      history={CONTROL_HISTORY_SERIES}
+      history={modalHistory}
       onClose={() => (activeControlSpec = null)}
     />
   {/if}
@@ -193,8 +198,9 @@
 
   .timeline-layout {
     display: flex;
-    justify-content: center;
-    padding: 28px 20px 40px;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px 20px 40px;
   }
 
   .legend {

@@ -1,21 +1,42 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import TimePointTable from './TimePointTable.svelte';
-  import type { ComputedPriceRow, ComputedTimePoint } from './footprint';
+  import type { ControlHistoryPoint } from './controlChart';
+  import {
+    buildOhlcAnchoredPoint,
+    type AnchoredCandleInput,
+    type ComputedPriceRow,
+    type ComputedTimePoint
+  } from './footprint';
   import { dragScroll } from './panDrag';
-  import { buildTimelinePoints } from './timelineSample';
+  import { buildTimelinePoints, type TimelineEntry } from './timelineSample';
 
   interface Props {
     mode?: 'book' | 'executed';
     onInspectRow?: (row: ComputedPriceRow, point: ComputedTimePoint) => void;
+    onHistoryChange?: (points: ControlHistoryPoint[]) => void;
   }
 
-  let { mode = 'executed', onInspectRow }: Props = $props();
+  interface ApiCandlesResponse {
+    symbol: string;
+    interval: string;
+    candles: (AnchoredCandleInput & { openTime: number })[];
+    nextEndTime: number | null;
+    cacheHits: number;
+    fetchedCount: number;
+  }
 
-  const entries = buildTimelinePoints();
+  let { mode = 'executed', onInspectRow, onHistoryChange }: Props = $props();
+
+  let entries = $state<TimelineEntry[]>(buildTimelinePoints());
+  let nextEndTime = $state<number | null>(null);
+  let loading = $state(false);
+  let statusText = $state('Cargando 24 velas cerradas de BTCUSDT...');
+  let loadedOpenTimes = new Set<number>();
+
   const CARD_TOP_PAD = 16;
-  const minStep = Math.min(...entries.map((e) => e.point.step ?? 5));
-  const PX_PER_UNIT = Math.max(4.6, Math.ceil((20 / Math.max(1, minStep)) * 10) / 10);
+  const minStep = $derived(Math.min(...entries.map((e) => e.point.step ?? 5)));
+  const PX_PER_UNIT = $derived(Math.max(4.6, Math.ceil((20 / Math.max(1, minStep)) * 10) / 10));
 
   let frameEl: HTMLElement | undefined = $state();
 
@@ -33,33 +54,38 @@
     return Math.max(20, Math.round((point.step ?? 1) * PX_PER_UNIT));
   }
 
-  const globalHigh = Math.max(
-    ...entries.map((e) => topEdgePrice(e.point)),
-    ...entries.map((e) => e.point.high)
+  const globalHigh = $derived(
+    Math.max(
+      ...entries.map((e) => topEdgePrice(e.point)),
+      ...entries.map((e) => e.point.high)
+    )
   );
-  const globalLow = Math.min(
-    ...entries.map((e) => bottomEdgePrice(e.point)),
-    ...entries.map((e) => e.point.low)
+  const globalLow = $derived(
+    Math.min(
+      ...entries.map((e) => bottomEdgePrice(e.point)),
+      ...entries.map((e) => e.point.low)
+    )
   );
 
-  const yTickStep = globalHigh - globalLow > 160 ? 25 : 10;
+  const yTickStep = $derived(globalHigh - globalLow > 160 ? 25 : 10);
 
   function topOffsetPx(price: number): number {
     return Math.max(0, Math.round((globalHigh - price) * PX_PER_UNIT));
   }
 
-  const maxContentHeight = Math.max(
-    ...entries.map(
-      (e) => topOffsetPx(topEdgePrice(e.point)) + e.point.rows.length * rowHeightFor(e.point) + 48
+  const maxContentHeight = $derived(
+    Math.max(
+      ...entries.map(
+        (e) => topOffsetPx(topEdgePrice(e.point)) + e.point.rows.length * rowHeightFor(e.point) + 48
+      )
     )
   );
 
-  const plotHeightPx = Math.max(
-    Math.ceil((globalHigh - globalLow) * PX_PER_UNIT) + 32,
-    maxContentHeight
+  const plotHeightPx = $derived(
+    Math.max(Math.ceil((globalHigh - globalLow) * PX_PER_UNIT) + 32, maxContentHeight)
   );
 
-  const yTicks = (() => {
+  const yTicks = $derived.by(() => {
     const topTick = Math.floor(globalHigh / yTickStep) * yTickStep;
     const bottomTick = Math.ceil(globalLow / yTickStep) * yTickStep;
     const ticks: { topPx: number; value: string }[] = [];
@@ -70,9 +96,22 @@
       });
     }
     return ticks;
-  })();
+  });
 
-  onMount(() => {
+  function syncModalHistory(list: TimelineEntry[]) {
+    onHistoryChange?.(
+      list.map(({ point }) => ({
+        timeLabel: point.timeLabel,
+        open: point.open,
+        high: point.high,
+        low: point.low,
+        close: point.close
+      }))
+    );
+  }
+
+  async function focusLatestCandle() {
+    await tick();
     if (!frameEl) return;
     frameEl.scrollLeft = Math.max(0, frameEl.scrollWidth - frameEl.clientWidth);
     const latest = entries[entries.length - 1];
@@ -80,8 +119,70 @@
       const latestTop = topOffsetPx(topEdgePrice(latest.point));
       frameEl.scrollTop = Math.max(0, latestTop - 40);
     }
+  }
+
+  async function loadPage(endTime?: number) {
+    if (loading) return;
+    loading = true;
+    try {
+      const params = new URLSearchParams({ symbol: 'BTCUSDT', interval: '5m', limit: '24' });
+      if (endTime) params.set('endTime', String(endTime));
+      const res = await fetch(`/api/candles?${params.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as ApiCandlesResponse;
+
+      if (!endTime) {
+        loadedOpenTimes = new Set(data.candles.map((c) => c.openTime));
+        entries = data.candles.map((c) => ({
+          id: `${c.openTime}`,
+          point: buildOhlcAnchoredPoint(c)
+        }));
+        nextEndTime = data.nextEndTime;
+        statusText = `BTCUSDT 5m · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
+        syncModalHistory(entries);
+        await focusLatestCandle();
+      } else {
+        const fresh = data.candles.filter((c) => !loadedOpenTimes.has(c.openTime));
+        for (const c of fresh) loadedOpenTimes.add(c.openTime);
+        const prepended: TimelineEntry[] = fresh.map((c) => ({
+          id: `${c.openTime}`,
+          point: buildOhlcAnchoredPoint(c)
+        }));
+        const colStride = (mode === 'executed' ? 240 : 360) + 14;
+        const prevScrollLeft = frameEl?.scrollLeft ?? 0;
+        entries = [...prepended, ...entries];
+        nextEndTime = data.nextEndTime;
+        statusText = `BTCUSDT 5m · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
+        syncModalHistory(entries);
+        await tick();
+        if (frameEl && prepended.length > 0) {
+          frameEl.scrollLeft = prevScrollLeft + prepended.length * colStride;
+        }
+      }
+    } catch {
+      statusText = `Modo local (${entries.length} velas sin conexión a Binance)`;
+    } finally {
+      loading = false;
+    }
+  }
+
+  onMount(() => {
+    void focusLatestCandle();
+    void loadPage();
   });
 </script>
+
+<div class="timeline-toolbar">
+  <button
+    type="button"
+    class="load-more-btn"
+    disabled={loading || !nextEndTime}
+    onclick={() => nextEndTime && loadPage(nextEndTime)}
+  >
+    {loading ? 'Cargando...' : '← Cargar 24 anteriores'}
+  </button>
+  <span class="cache-status">{statusText}</span>
+</div>
 
 <section
   bind:this={frameEl}
@@ -130,6 +231,42 @@
 </section>
 
 <style>
+  .timeline-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .load-more-btn {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .load-more-btn:hover:not(:disabled) {
+    border-color: #388bfd;
+    background: rgba(56, 139, 253, 0.14);
+  }
+
+  .load-more-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .cache-status {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #8b949e;
+  }
+
   .chart-frame {
     background: #0b0f15;
     border: 1px solid #21262d;

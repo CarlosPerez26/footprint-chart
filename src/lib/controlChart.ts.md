@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/lib/controlChart.ts`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/controlChart.ts` en la referencia Git `3ac40ab` (huella física SHA-256 `b4248609d1789c7cdcceb1e33217161f065cb383dde091c228006350259cf4d8`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `supported`. Consolida 2 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/controlChart.ts` en la referencia Git `2fcdf9b` (huella física SHA-256 `b4248609d1789c7cdcceb1e33217161f065cb383dde091c228006350259cf4d8`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `supported`. Consolida 2 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 ## Comprensión y Auditoría Vigente
 

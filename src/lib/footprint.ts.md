@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/lib/footprint.ts`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/footprint.ts` en la referencia Git `8eba237` (huella física SHA-256 `eb79746dfdbee32743b7237c8d43ff1dad826671ef6db5273ad2295332ae0969`). Ejes de estado: `knowledge_validity`: `stale`, `investigation_coverage`: `partially_investigated`, `extraction_capability`: `supported`. Consolida 11 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/footprint.ts` en la referencia Git `2fcdf9b` (huella física SHA-256 `eb79746dfdbee32743b7237c8d43ff1dad826671ef6db5273ad2295332ae0969`). Ejes de estado: `knowledge_validity`: `stale`, `investigation_coverage`: `partially_investigated`, `extraction_capability`: `supported`. Consolida 11 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 ## Comprensión y Auditoría Vigente
 

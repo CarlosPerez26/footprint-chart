@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/main.ts`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/main.ts` en la referencia Git `3ac40ab` (huella física SHA-256 `30ea1fd3e67ad03020a166e798eeefa73ddbb1e9d5ecde8066250dfd61fdd7a6`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `not_investigated`, `extraction_capability`: `supported`. Consolida 0 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/main.ts` en la referencia Git `2fcdf9b` (huella física SHA-256 `30ea1fd3e67ad03020a166e798eeefa73ddbb1e9d5ecde8066250dfd61fdd7a6`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `not_investigated`, `extraction_capability`: `supported`. Consolida 0 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 ## Estado de Documentación
 
