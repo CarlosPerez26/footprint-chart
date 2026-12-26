@@ -167,8 +167,9 @@ describe('buildOhlcAnchoredPoint', () => {
       close: 49368.0,
       targetStep: 5.0,
       ticks: [
-        { price: 49368, left: { volume: 20, executed: 10 }, right: { volume: 20, executed: 12 } },
-        { price: 49370, left: { volume: 15, executed: 8 }, right: { volume: 10, executed: 5 } }
+        { price: 49367.5, left: { volume: 12, executed: 6 }, right: { volume: 14, executed: 7 } },
+        { price: 49368.0, left: { volume: 20, executed: 10 }, right: { volume: 20, executed: 12 } },
+        { price: 49370.0, left: { volume: 15, executed: 8 }, right: { volume: 10, executed: 5 } }
       ]
     });
 
@@ -177,8 +178,59 @@ describe('buildOhlcAnchoredPoint', () => {
     expect(point.step).toBe(5);
     expect(bodyRows.length).toBe(1);
     expect(bodyRows[0].rangeLabel).toBe('49367.40 – 49368.00');
+    expect(bodyRows[0].left.executed).toBe(6);
     expect(upperWickRows[upperWickRows.length - 1].price).toBe(49368);
-    expect(point.rows.length).toBeLessThan(15);
+    expect(upperWickRows[upperWickRows.length - 1].left.executed).toBe(18);
+    expect(point.totals.leftExecuted).toBe(24);
+    expect(point.totals.rightExecuted).toBe(24);
+  });
+
+  it('conserves all tick volume on doji with lower wick only, upper wick only, and both wicks', () => {
+    const lowerOnly = buildOhlcAnchoredPoint({
+      timeLabel: 'doji-lower',
+      open: 100,
+      high: 100,
+      low: 95,
+      close: 100,
+      targetStep: 5,
+      ticks: [
+        { price: 100, left: { volume: 20, executed: 10 }, right: { volume: 20, executed: 15 } },
+        { price: 96, left: { volume: 10, executed: 5 }, right: { volume: 10, executed: 5 } }
+      ]
+    });
+    expect(lowerOnly.totals.leftExecuted).toBe(15);
+    expect(lowerOnly.totals.rightExecuted).toBe(20);
+
+    const upperOnly = buildOhlcAnchoredPoint({
+      timeLabel: 'doji-upper',
+      open: 100,
+      high: 105,
+      low: 100,
+      close: 100,
+      targetStep: 5,
+      ticks: [
+        { price: 100, left: { volume: 15, executed: 8 }, right: { volume: 15, executed: 9 } },
+        { price: 104, left: { volume: 10, executed: 4 }, right: { volume: 10, executed: 6 } }
+      ]
+    });
+    expect(upperOnly.totals.leftExecuted).toBe(12);
+    expect(upperOnly.totals.rightExecuted).toBe(15);
+
+    const bothWicks = buildOhlcAnchoredPoint({
+      timeLabel: 'doji-both',
+      open: 100,
+      high: 105,
+      low: 95,
+      close: 100,
+      targetStep: 5,
+      ticks: [
+        { price: 96, left: { volume: 10, executed: 3 }, right: { volume: 10, executed: 4 } },
+        { price: 100, left: { volume: 20, executed: 10 }, right: { volume: 20, executed: 11 } },
+        { price: 104, left: { volume: 10, executed: 5 }, right: { volume: 10, executed: 2 } }
+      ]
+    });
+    expect(bothWicks.totals.leftExecuted).toBe(18);
+    expect(bothWicks.totals.rightExecuted).toBe(17);
   });
 });
 

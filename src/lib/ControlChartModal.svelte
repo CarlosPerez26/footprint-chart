@@ -238,8 +238,8 @@
                   height={bodyHeight}
                   rx="1"
                   fill={color}
-                  stroke={isSource ? '#f0f6fc' : p.touchedCenter ? '#58a6ff' : 'none'}
-                  stroke-width={isSource ? '1.3' : p.touchedCenter ? '0.9' : '0'}
+                  stroke={isSource ? '#f0f6fc' : p.inRangeAndTouched ? '#58a6ff' : 'none'}
+                  stroke-width={isSource ? '1.3' : p.inRangeAndTouched ? '0.9' : '0'}
                 />
               </g>
             {/each}
