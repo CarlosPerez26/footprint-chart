@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BTCUSDT_5M_SAMPLE } from '../src/lib/btcSample';
+import { analyzeControlHistory, buildControlSpec } from '../src/lib/controlChart';
 import { buildTimelinePoints } from '../src/lib/timelineSample';
 import {
   buildOhlcAnchoredPoint,
@@ -155,6 +156,32 @@ describe('buildOhlcAnchoredPoint', () => {
     expect(point.rows[0].isBodyBottom).toBe(true);
     expect(point.rows[0].left.executed).toBe(25);
     expect(point.rows[0].right.executed).toBe(15);
+  });
+});
+
+describe('controlChart', () => {
+  it('builds 4 horizontal bounds and counts limits + central step touches', () => {
+    const point = buildOhlcAnchoredPoint(BTCUSDT_5M_SAMPLE);
+    const targetRow = point.rows.find((r) => r.price === 49619.9)!;
+    const spec = buildControlSpec(targetRow, point);
+
+    expect(spec.upperLimit).toBe(49641.1);
+    expect(spec.lowerLimit).toBe(49609.3);
+    expect(spec.centerLow).toBe(49619.9);
+    expect(spec.centerHigh).toBe(49625.2);
+
+    const analysis = analyzeControlHistory(
+      [
+        { timeLabel: 't1', open: 49620, high: 49624, low: 49618, close: 49622 },
+        { timeLabel: 't2', open: 49630, high: 49640, low: 49628, close: 49635 },
+        { timeLabel: 't3', open: 49650, high: 49660, low: 49645, close: 49655 }
+      ],
+      spec
+    );
+
+    expect(analysis.withinLimitsCount).toBe(2);
+    expect(analysis.touchedCenterCount).toBe(1);
+    expect(analysis.inRangeAndTouchedCount).toBe(1);
   });
 });
 

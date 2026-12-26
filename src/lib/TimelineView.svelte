@@ -1,12 +1,15 @@
 <script lang="ts">
   import TimePointTable from './TimePointTable.svelte';
+  import type { ComputedPriceRow, ComputedTimePoint } from './footprint';
+  import { dragScroll } from './panDrag';
   import { buildTimelinePoints } from './timelineSample';
 
   interface Props {
     mode?: 'book' | 'executed';
+    onInspectRow?: (row: ComputedPriceRow, point: ComputedTimePoint) => void;
   }
 
-  let { mode = 'executed' }: Props = $props();
+  let { mode = 'executed', onInspectRow }: Props = $props();
 
   const entries = buildTimelinePoints();
   const minStep = Math.min(...entries.map((e) => e.point.step ?? 1));
@@ -51,6 +54,7 @@
 <section
   class={{ 'chart-frame': true, 'executed-mode': mode === 'executed' }}
   aria-label="Gráfico footprint con ejes de tiempo y nivel"
+  use:dragScroll
 >
   <div class="plot-area">
     <div class="plot-canvas" style:min-height={`${plotHeightPx}px`}>
@@ -72,6 +76,7 @@
               showTime={false}
               rowHeightPx={rowHeightFor(entry.point)}
               {mode}
+              {onInspectRow}
             />
           </div>
         {/each}
@@ -109,6 +114,15 @@
     padding: 16px;
     max-width: 100%;
     overflow-x: auto;
+    user-select: none;
+  }
+
+  .chart-frame:global(.drag-scrollable) {
+    cursor: grab;
+  }
+
+  .chart-frame:global(.is-grabbing) {
+    cursor: grabbing;
   }
 
   .plot-area {

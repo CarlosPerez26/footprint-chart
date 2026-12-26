@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComputedTimePoint } from './footprint';
+  import type { ComputedPriceRow, ComputedTimePoint } from './footprint';
 
   interface Props {
     point: ComputedTimePoint;
@@ -7,6 +7,7 @@
     compact?: boolean;
     showTime?: boolean;
     rowHeightPx?: number;
+    onInspectRow?: (row: ComputedPriceRow, point: ComputedTimePoint) => void;
   }
 
   let {
@@ -14,18 +15,11 @@
     mode = 'executed',
     compact = false,
     showTime = true,
-    rowHeightPx
+    rowHeightPx,
+    onInspectRow
   }: Props = $props();
 
   const barHeightPx = $derived(rowHeightPx ? Math.max(18, rowHeightPx - 4) : 22);
-
-  let hiddenPrices = $state<number[]>([]);
-
-  function togglePrice(price: number): void {
-    hiddenPrices = hiddenPrices.includes(price)
-      ? hiddenPrices.filter((p) => p !== price)
-      : [...hiddenPrices, price];
-  }
 
   function formatNumber(n: number): string {
     return n.toLocaleString('es-ES');
@@ -54,90 +48,66 @@
       {#each point.rows as row (row.price)}
         <tr
           class={{
-            'row-hidden': hiddenPrices.includes(row.price),
-            'zone-body': !hiddenPrices.includes(row.price) && row.zone === 'body',
-            'zone-wick': !hiddenPrices.includes(row.price) && row.zone !== 'body',
-            'body-top': !hiddenPrices.includes(row.price) && row.isBodyTop,
-            'body-bottom': !hiddenPrices.includes(row.price) && row.isBodyBottom
+            'zone-body': row.zone === 'body',
+            'zone-wick': row.zone !== 'body',
+            'body-top': row.isBodyTop,
+            'body-bottom': row.isBodyBottom
           }}
         >
           <td class="cell">
-            {#if hiddenPrices.includes(row.price)}
-              <div class="bar bar-placeholder" style:height={`${barHeightPx}px`} aria-hidden="true"></div>
-            {:else}
-              <div class={{ bar: true, 'bar-left': true }} style:height={`${barHeightPx}px`}>
-                <div
-                  class="bar-fill"
-                  style:width={`${mode === 'executed' ? row.left.executedMaxPct : row.left.executedPct}%`}
-                ></div>
-                <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
-                  {#if mode === 'executed'}
-                    <span class="vol">{formatNumber(row.left.executed)}</span>
-                  {:else}
-                    <span class="pct">{row.left.executedPct}%</span>
-                    <span class="vol">{formatNumber(row.left.volume)}</span>
-                  {/if}
-                </div>
+            <div class={{ bar: true, 'bar-left': true }} style:height={`${barHeightPx}px`}>
+              <div
+                class="bar-fill"
+                style:width={`${mode === 'executed' ? row.left.executedMaxPct : row.left.executedPct}%`}
+              ></div>
+              <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
+                {#if mode === 'executed'}
+                  <span class="vol">{formatNumber(row.left.executed)}</span>
+                {:else}
+                  <span class="pct">{row.left.executedPct}%</span>
+                  <span class="vol">{formatNumber(row.left.volume)}</span>
+                {/if}
               </div>
-            {/if}
+            </div>
           </td>
 
           <td class="price-col">
-            {#if !hiddenPrices.includes(row.price)}
-              <span class="wick-line"></span>
-              <span class="price-val">{row.price.toFixed(2)}</span>
-            {/if}
+            <span class="wick-line"></span>
+            <span class="price-val">{row.price.toFixed(2)}</span>
           </td>
 
           <td class="cell">
-            {#if hiddenPrices.includes(row.price)}
-              <div class="bar bar-placeholder" style:height={`${barHeightPx}px`} aria-hidden="true"></div>
-            {:else}
-              <div class={{ bar: true, 'bar-right': true }} style:height={`${barHeightPx}px`}>
-                <div
-                  class="bar-fill"
-                  style:width={`${mode === 'executed' ? row.right.executedMaxPct : row.right.executedPct}%`}
-                ></div>
-                <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
-                  {#if mode === 'executed'}
-                    <span class="vol">{formatNumber(row.right.executed)}</span>
-                  {:else}
-                    <span class="vol">{formatNumber(row.right.volume)}</span>
-                    <span class="pct">{row.right.executedPct}%</span>
-                  {/if}
-                </div>
+            <div class={{ bar: true, 'bar-right': true }} style:height={`${barHeightPx}px`}>
+              <div
+                class="bar-fill"
+                style:width={`${mode === 'executed' ? row.right.executedMaxPct : row.right.executedPct}%`}
+              ></div>
+              <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
+                {#if mode === 'executed'}
+                  <span class="vol">{formatNumber(row.right.executed)}</span>
+                {:else}
+                  <span class="vol">{formatNumber(row.right.volume)}</span>
+                  <span class="pct">{row.right.executedPct}%</span>
+                {/if}
               </div>
-            {/if}
+            </div>
           </td>
 
           <td class="eye-col">
             <button
               type="button"
               class="eye-btn"
-              onclick={() => togglePrice(row.price)}
-              aria-label={hiddenPrices.includes(row.price)
-                ? `Mostrar escalón ${row.price.toFixed(2)}`
-                : `Ocultar escalón ${row.price.toFixed(2)}`}
+              onclick={() => onInspectRow?.(row, point)}
+              aria-label={`Ver gráfica de control para ${row.price.toFixed(2)}`}
             >
-              {#if hiddenPrices.includes(row.price)}
-                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
-                  <path
-                    d="M2 2l12 12M6.7 6.7a1.8 1.8 0 0 0 2.6 2.6M4.3 4.8C2.6 5.9 1.5 8 1.5 8s2.3 4 6.5 4c1.3 0 2.4-.4 3.4-.9M7.2 4.1c.3 0 .5-.1.8-.1 4.2 0 6.5 4 6.5 4s-.8 1.4-2.1 2.5"
-                    stroke="currentColor"
-                    stroke-width="1.3"
-                    stroke-linecap="round"
-                  />
-                </svg>
-              {:else}
-                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
-                  <path
-                    d="M1.5 8s2.3-4 6.5-4 6.5 4 6.5 4-2.3 4-6.5 4-6.5-4-6.5-4Z"
-                    stroke="currentColor"
-                    stroke-width="1.3"
-                  />
-                  <circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3" />
-                </svg>
-              {/if}
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+                <path
+                  d="M1.5 8s2.3-4 6.5-4 6.5 4 6.5 4-2.3 4-6.5 4-6.5-4-6.5-4Z"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                />
+                <circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3" />
+              </svg>
             </button>
           </td>
         </tr>
@@ -244,10 +214,6 @@
   .eye-btn:hover {
     color: #e6edf3;
     background: rgba(110, 118, 129, 0.18);
-  }
-
-  .bar-placeholder {
-    background: transparent;
   }
 
   .bar {

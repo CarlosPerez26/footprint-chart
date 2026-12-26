@@ -1,8 +1,11 @@
 <script lang="ts">
+  import ControlChartModal from './lib/ControlChartModal.svelte';
   import TimePointTable from './lib/TimePointTable.svelte';
   import TimelineView from './lib/TimelineView.svelte';
   import { BTCUSDT_5M_SAMPLE } from './lib/btcSample';
-  import { buildOhlcAnchoredPoint } from './lib/footprint';
+  import { buildControlSpec, type ControlChartSpec } from './lib/controlChart';
+  import { CONTROL_HISTORY_SERIES } from './lib/controlHistory';
+  import { buildOhlcAnchoredPoint, type ComputedPriceRow, type ComputedTimePoint } from './lib/footprint';
 
   const computedPoint = buildOhlcAnchoredPoint(BTCUSDT_5M_SAMPLE);
 
@@ -13,6 +16,11 @@
   let route = $state<'single' | 'timeline'>(readRoute());
   let bookMode = $state(false);
   const mode = $derived<'book' | 'executed'>(bookMode ? 'book' : 'executed');
+  let activeControlSpec = $state<ControlChartSpec | null>(null);
+
+  function handleInspectRow(row: ComputedPriceRow, point: ComputedTimePoint) {
+    activeControlSpec = buildControlSpec(row, point);
+  }
 
   function navigate(next: 'single' | 'timeline', event: MouseEvent) {
     event.preventDefault();
@@ -52,11 +60,11 @@
 
   {#if route === 'timeline'}
     <main class="timeline-layout">
-      <TimelineView {mode} />
+      <TimelineView {mode} onInspectRow={handleInspectRow} />
     </main>
   {:else}
     <main class="layout">
-      <TimePointTable point={computedPoint} {mode} />
+      <TimePointTable point={computedPoint} {mode} onInspectRow={handleInspectRow} />
 
       <aside class="legend" aria-label="Leyenda del gráfico">
         <h2>Cómo leer este punto</h2>
@@ -103,6 +111,14 @@
         </div>
       </aside>
     </main>
+  {/if}
+
+  {#if activeControlSpec}
+    <ControlChartModal
+      spec={activeControlSpec}
+      history={CONTROL_HISTORY_SERIES}
+      onClose={() => (activeControlSpec = null)}
+    />
   {/if}
 </div>
 
