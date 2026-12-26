@@ -1,10 +1,18 @@
 # Gemelo Auditable: `src/lib/TimePointTable.svelte`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/TimePointTable.svelte` en la referencia Git `6cfe560` (huella física SHA-256 `e075ce7f8c2fc786eb2572f010ed7483534386d92f813f7c0be53fd6931898e8`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 3 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/TimePointTable.svelte` en la referencia Git `e70230d` (huella física SHA-256 `0dd95fea6464a2df0188bf17da0b49b86740e47f865cc4cf504637274c4e7b05`). Ejes de estado: `knowledge_validity`: `stale`, `investigation_coverage`: `partially_investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 4 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 > **Limitaciones de extracción (`with_unresolved_references`):** El markup <template> de .svelte no se analiza estáticamente; las referencias provienen únicamente de <script>.
 
 ## Comprensión y Auditoría Vigente
+
+### `svelte_template` (`L1-L139`)
+
+Dentro de la dimensión `capabilities` (bloque `svelte_template` en las líneas 1-139), Renderiza un footprint individual con barras duales, totales en pie y disparador de gráfica de control. En cuanto a su contrato de entrada y salida, espera point: ComputedTimePoint, mode, compact, showTime, rowHeightPx, onInspectRow y devuelve tabla footprint interactiva con botón de ojo por fila.
+
+Respecto a su lógica e invariantes, En modo executed muestra solo ejecutado absoluto con barra al máximo de la vela; en modo book muestra % y disponible; el pie muestra totales por columna y Δ. Opera bajo un modelo de ejecución `sync (Svelte 5 runes)`, produciendo como efectos secundarios ninguno. Frente a condiciones de error, si rowHeightPx se omite usa 22px de barra por defecto; si onInspectRow no se pasa el clic no falla. La evidencia directa observada confirma que timePointTable.svelte renderiza modos executed/book, totales de columna, ancho border-box exacto y botón de inspección.
+
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-9c8c2b90-f1b0-4dcb-9fab-d3496ebbd843` con naturaleza epistémica `direct_evidence` y estado actual `verified`, anclada al bloque mediante el hash SHA-256 `f06409db5663ddcdbaaf1015a2cffaf48856c513501868d3f839cb227a8aa411`. Como observación de auditoría adicional: Usa box-sizing: border-box para alinear exactamente su ancho con los ticks de TimelineView.svelte.
 
 ### `formatNumber` (`L12-L14`)
 
@@ -14,19 +22,8 @@ Respecto a su lógica e invariantes, aplica formato numérico localizado 'es-ES'
 
 En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-05fc9828-9cba-4ec3-8e1f-2504466d59bc` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `3cf0909eec5c9fd0a95deaade905f77609ca5ed53da5366c4d28f527539670c0`. Como observación de auditoría adicional: Formatea con locale 'es-ES' de forma pura para lectura rápida dentro de barras compactas.
 
-### `formatRankPct` (`L16-L18`)
+## Conocimiento Obsoleto Pendiente de Reevaluación (`stale`)
 
-Dentro de la dimensión `capabilities` (bloque `formatRankPct` en las líneas 16-18), formatea de forma segura la etiqueta combinada de puesto por columna y porcentaje ejecutado dentro de cada barra. En cuanto a su contrato de entrada y salida, espera el puesto opcional rank (number | null | undefined) y el porcentaje ejecutado pct y devuelve cadena formateada '#1 / 81.6%' o '- / 0%'.
-
-Respecto a su lógica e invariantes, antepone '#' solo cuando typeof rank === 'number'. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios ninguno. Frente a condiciones de error, si rank es null o undefined muestra '- / pct%'. La evidencia directa observada confirma que formatRankPct verifica typeof rank === 'number' antes de formatear '#rank / pct%'.
-
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-1ba8e538-e498-47ee-b7a0-becd2763f726` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `83df1b89e365321c3dbe473e4a1c38d125106312196ad2e4a3d327d6bdb5b578`. Como observación de auditoría adicional: Valida typeof rank === 'number' para evitar mostrar '#undefined' durante recargas HMR o valores nulos.
-
-### `svelte_template` (`L26-L101`)
-
-Dentro de la dimensión `capabilities` (bloque `svelte_template` en las líneas 26-101), renderiza la vela footprint minimalista manteniendo visible el Δ individual aunque la hora venga del eje X. En cuanto a su contrato de entrada y salida, espera point, selectedPrice, compact, showTime y onSelectPrice y devuelve tabla minimalista HTML/CSS con Δ propio visible por vela.
-
-Respecto a su lógica e invariantes, renderiza barras en 1 línea, límites OHLC y pie con Δ individual siempre visible y hora condicional a showTime. Opera bajo un modelo de ejecución `reactive_dom`, produciendo como efectos secundarios emite evento onSelectPrice al hacer clic en una fila. Frente a condiciones de error, showTime por defecto en true; Δ se muestra siempre que point.step exista. La evidencia directa observada confirma que svelte_template muestra Δ siempre que exista point.step y oculta timeLabel cuando showTime=false.
-
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-52dfa600-6373-4a34-9721-147c214ecf44` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `ba5b4574a164a1a7691eb13eaafff228e0ba6dda362db4edcb0859a284f41db7`. Como observación de auditoría adicional: showTime oculta la hora en /timeline pero mantiene siempre visible Δ individual de cada vela.
+- Afirmación `clm-1ba8e538-e498-47ee-b7a0-becd2763f726` (`formatRankPct`): formatRankPct formatea con guarda de tipo el puesto por columna junto al porcentaje ejecutado..
+- Afirmación `clm-52dfa600-6373-4a34-9721-147c214ecf44` (`svelte_template`): svelte_template de TimePointTable mantiene visible el Δ individual de cada vela independientemente de showTime..
 
