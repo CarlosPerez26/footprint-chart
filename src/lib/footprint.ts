@@ -287,40 +287,6 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
   };
 }
 
-export type VisibleTableItem =
-  | { type: 'row'; row: ComputedPriceRow }
-  | { type: 'gap'; key: string; hiddenPrices: number[] };
-
-/** Agrupa escalones ocultos contiguos en líneas intermedias para revelarlos de arriba a abajo. */
-export function groupVisibleRows(
-  rows: ComputedPriceRow[],
-  hiddenPrices: ReadonlySet<number>
-): VisibleTableItem[] {
-  const items: VisibleTableItem[] = [];
-  let currentGap: number[] = [];
-
-  const flushGap = () => {
-    if (currentGap.length === 0) return;
-    items.push({
-      type: 'gap',
-      key: `gap-${currentGap[0]}`,
-      hiddenPrices: currentGap
-    });
-    currentGap = [];
-  };
-
-  for (const row of rows) {
-    if (hiddenPrices.has(row.price)) {
-      currentGap.push(row.price);
-    } else {
-      flushGap();
-      items.push({ type: 'row', row });
-    }
-  }
-  flushGap();
-  return items;
-}
-
 export const SAMPLE_TIME_POINT: TimePointInput = {
   timeLabel: '10:30',
   open: 102.25,

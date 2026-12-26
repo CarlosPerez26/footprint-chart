@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { groupVisibleRows, type ComputedTimePoint } from './footprint';
+  import type { ComputedTimePoint } from './footprint';
 
   interface Props {
     point: ComputedTimePoint;
@@ -17,19 +17,10 @@
 
   let hiddenPrices = $state<number[]>([]);
 
-  const visibleItems = $derived(groupVisibleRows(point.rows, new Set(hiddenPrices)));
-
-  function hidePrice(price: number): void {
-    if (!hiddenPrices.includes(price)) {
-      hiddenPrices = [...hiddenPrices, price];
-    }
-  }
-
-  function revealTopFromGap(prices: number[]): void {
-    const target = prices[0];
-    if (target !== undefined) {
-      hiddenPrices = hiddenPrices.filter((p) => p !== target);
-    }
+  function togglePrice(price: number): void {
+    hiddenPrices = hiddenPrices.includes(price)
+      ? hiddenPrices.filter((p) => p !== price)
+      : [...hiddenPrices, price];
   }
 
   function formatNumber(n: number): string {
@@ -56,31 +47,20 @@
 >
   <table class="fp-table">
     <tbody>
-      {#each visibleItems as item (item.type === 'row' ? item.row.price : item.key)}
-        {#if item.type === 'gap'}
-          <tr class="gap-row">
-            <td colspan="4" class="gap-cell">
-              <button
-                type="button"
-                class="gap-btn"
-                onclick={() => revealTopFromGap(item.hiddenPrices)}
-                aria-label={`Mostrar escalón oculto (${item.hiddenPrices.length} ocultos)`}
-              >
-                <span class="gap-line"></span>
-              </button>
-            </td>
-          </tr>
-        {:else}
-          {@const row = item.row}
-          <tr
-            class={{
-              'zone-body': row.zone === 'body',
-              'zone-wick': row.zone !== 'body',
-              'body-top': row.isBodyTop,
-              'body-bottom': row.isBodyBottom
-            }}
-          >
-            <td class="cell">
+      {#each point.rows as row (row.price)}
+        <tr
+          class={{
+            'row-hidden': hiddenPrices.includes(row.price),
+            'zone-body': !hiddenPrices.includes(row.price) && row.zone === 'body',
+            'zone-wick': !hiddenPrices.includes(row.price) && row.zone !== 'body',
+            'body-top': !hiddenPrices.includes(row.price) && row.isBodyTop,
+            'body-bottom': !hiddenPrices.includes(row.price) && row.isBodyBottom
+          }}
+        >
+          <td class="cell">
+            {#if hiddenPrices.includes(row.price)}
+              <div class="bar bar-placeholder" aria-hidden="true"></div>
+            {:else}
               <div class={{ bar: true, 'bar-left': true }}>
                 <div
                   class="bar-fill"
@@ -95,14 +75,20 @@
                   {/if}
                 </div>
               </div>
-            </td>
+            {/if}
+          </td>
 
-            <td class="price-col">
+          <td class="price-col">
+            {#if !hiddenPrices.includes(row.price)}
               <span class="wick-line"></span>
               <span class="price-val">{row.price.toFixed(2)}</span>
-            </td>
+            {/if}
+          </td>
 
-            <td class="cell">
+          <td class="cell">
+            {#if hiddenPrices.includes(row.price)}
+              <div class="bar bar-placeholder" aria-hidden="true"></div>
+            {:else}
               <div class={{ bar: true, 'bar-right': true }}>
                 <div
                   class="bar-fill"
@@ -117,15 +103,28 @@
                   {/if}
                 </div>
               </div>
-            </td>
+            {/if}
+          </td>
 
-            <td class="eye-col">
-              <button
-                type="button"
-                class="eye-btn"
-                onclick={() => hidePrice(row.price)}
-                aria-label={`Ocultar escalón ${row.price.toFixed(2)}`}
-              >
+          <td class="eye-col">
+            <button
+              type="button"
+              class="eye-btn"
+              onclick={() => togglePrice(row.price)}
+              aria-label={hiddenPrices.includes(row.price)
+                ? `Mostrar escalón ${row.price.toFixed(2)}`
+                : `Ocultar escalón ${row.price.toFixed(2)}`}
+            >
+              {#if hiddenPrices.includes(row.price)}
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 2l12 12M6.7 6.7a1.8 1.8 0 0 0 2.6 2.6M4.3 4.8C2.6 5.9 1.5 8 1.5 8s2.3 4 6.5 4c1.3 0 2.4-.4 3.4-.9M7.2 4.1c.3 0 .5-.1.8-.1 4.2 0 6.5 4 6.5 4s-.8 1.4-2.1 2.5"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              {:else}
                 <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
                   <path
                     d="M1.5 8s2.3-4 6.5-4 6.5 4 6.5 4-2.3 4-6.5 4-6.5-4-6.5-4Z"
@@ -134,10 +133,10 @@
                   />
                   <circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3" />
                 </svg>
-              </button>
-            </td>
-          </tr>
-        {/if}
+              {/if}
+            </button>
+          </td>
+        </tr>
       {/each}
     </tbody>
   </table>
@@ -243,31 +242,8 @@
     background: rgba(110, 118, 129, 0.18);
   }
 
-  .gap-cell {
-    padding: 1px 0;
-  }
-
-  .gap-btn {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 10px;
-    padding: 0;
-    border: none;
+  .bar-placeholder {
     background: transparent;
-    cursor: pointer;
-  }
-
-  .gap-line {
-    display: block;
-    width: 100%;
-    height: 4px;
-    border-radius: 2px;
-    background: #484f58;
-  }
-
-  .gap-btn:hover .gap-line {
-    background: #8b949e;
   }
 
   .bar {

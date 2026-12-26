@@ -5,7 +5,6 @@ import {
   buildOhlcAnchoredPoint,
   computeCellMetrics,
   computeTimePoint,
-  groupVisibleRows,
   SAMPLE_TIME_POINT
 } from '../src/lib/footprint';
 
@@ -135,28 +134,6 @@ describe('buildOhlcAnchoredPoint', () => {
     expect(bodyRow.left.volume).toBe(10);
     expect(firstUpperWick.zone).toBe('upper_wick');
     expect(firstUpperWick.left.volume).toBe(20);
-  });
-});
-
-describe('groupVisibleRows', () => {
-  it('groups contiguous hidden rows into a gap and reveals them top-to-bottom', () => {
-    const point = computeTimePoint(SAMPLE_TIME_POINT);
-    const hidden = new Set([102.5, 102.25, 102.0]);
-    const items = groupVisibleRows(point.rows, hidden);
-
-    expect(items.map((i) => i.type)).toEqual(['row', 'gap', 'row', 'row', 'row']);
-    const gap = items[1];
-    expect(gap.type).toBe('gap');
-    if (gap.type === 'gap') {
-      expect(gap.hiddenPrices).toEqual([102.5, 102.25, 102.0]);
-      hidden.delete(gap.hiddenPrices[0]);
-      const next = groupVisibleRows(point.rows, hidden);
-      const nextGap = next[2];
-      expect(nextGap.type).toBe('gap');
-      if (nextGap.type === 'gap') {
-        expect(nextGap.hiddenPrices).toEqual([102.25, 102.0]);
-      }
-    }
   });
 });
 
