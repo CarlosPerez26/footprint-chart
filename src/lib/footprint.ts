@@ -156,6 +156,7 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
   const step = nBody > 0 ? bodyDiff / nBody : safeTarget;
   const upperWickSteps = input.high > bodyHigh + 1e-9 ? Math.ceil((input.high - bodyHigh - 1e-9) / step) : 0;
   const lowerWickSteps = input.low < bodyLow - 1e-9 ? Math.ceil((bodyLow - input.low - 1e-9) / step) : 0;
+  const isRangeLessDoji = nBody === 0 && upperWickSteps === 0 && lowerWickSteps === 0;
 
   interface BucketAcc {
     k: number;
@@ -169,25 +170,44 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
   }
 
   const map = new Map<number, BucketAcc>();
-  for (let k = nBody + upperWickSteps - 1; k >= -lowerWickSteps; k--) {
-    const lowEdge = bodyLow + k * step;
-    const highEdge = lowEdge + step;
-    const zone: CandleZone = k >= nBody ? 'upper_wick' : k >= 0 ? 'body' : 'lower_wick';
-    map.set(k, {
-      k,
-      lowEdge,
-      highEdge,
-      zone,
+  if (isRangeLessDoji) {
+    map.set(0, {
+      k: 0,
+      lowEdge: bodyLow,
+      highEdge: bodyLow + step,
+      zone: 'body',
       leftVol: 0,
       leftExec: 0,
       rightVol: 0,
       rightExec: 0
     });
+  } else {
+    for (let k = nBody + upperWickSteps - 1; k >= -lowerWickSteps; k--) {
+      const lowEdge = bodyLow + k * step;
+      const highEdge = lowEdge + step;
+      const zone: CandleZone = k >= nBody ? 'upper_wick' : k >= 0 ? 'body' : 'lower_wick';
+      map.set(k, {
+        k,
+        lowEdge,
+        highEdge,
+        zone,
+        leftVol: 0,
+        leftExec: 0,
+        rightVol: 0,
+        rightExec: 0
+      });
+    }
   }
 
   for (const tick of input.ticks) {
     let k: number;
-    if (tick.price >= bodyHigh - 1e-9 && upperWickSteps > 0) {
+    if (isRangeLessDoji) {
+      if (tick.price >= bodyLow - 1e-9 && tick.price < bodyLow + step - 1e-9) {
+        k = 0;
+      } else {
+        continue;
+      }
+    } else if (tick.price >= bodyHigh - 1e-9 && upperWickSteps > 0) {
       const offset = Math.floor((tick.price - bodyHigh + 1e-9) / step);
       k = nBody + clamp(offset, 0, upperWickSteps - 1);
     } else if (tick.price > bodyHigh + 1e-9) {
@@ -215,7 +235,7 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
     price: roundTo(b.lowEdge, 2),
     rangeLabel: `${b.lowEdge.toFixed(2)} – ${b.highEdge.toFixed(2)}`,
     zone: b.zone,
-    isBodyTop: b.zone === 'body' && b.k === nBody - 1,
+    isBodyTop: b.zone === 'body' && (isRangeLessDoji ? b.k === 0 : b.k === nBody - 1),
     isBodyBottom: b.zone === 'body' && b.k === 0,
     left: computeCellMetrics({ volume: b.leftVol, executed: b.leftExec }),
     right: computeCellMetrics({ volume: b.rightVol, executed: b.rightExec })

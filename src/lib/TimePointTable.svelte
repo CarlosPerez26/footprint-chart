@@ -6,14 +6,18 @@
     mode?: 'book' | 'executed';
     compact?: boolean;
     showTime?: boolean;
+    rowHeightPx?: number;
   }
 
   let {
     point,
     mode = 'executed',
     compact = false,
-    showTime = true
+    showTime = true,
+    rowHeightPx
   }: Props = $props();
+
+  const barHeightPx = $derived(rowHeightPx ? Math.max(18, rowHeightPx - 4) : 22);
 
   let hiddenPrices = $state<number[]>([]);
 
@@ -59,9 +63,9 @@
         >
           <td class="cell">
             {#if hiddenPrices.includes(row.price)}
-              <div class="bar bar-placeholder" aria-hidden="true"></div>
+              <div class="bar bar-placeholder" style:height={`${barHeightPx}px`} aria-hidden="true"></div>
             {:else}
-              <div class={{ bar: true, 'bar-left': true }}>
+              <div class={{ bar: true, 'bar-left': true }} style:height={`${barHeightPx}px`}>
                 <div
                   class="bar-fill"
                   style:width={`${mode === 'executed' ? row.left.executedMaxPct : row.left.executedPct}%`}
@@ -87,9 +91,9 @@
 
           <td class="cell">
             {#if hiddenPrices.includes(row.price)}
-              <div class="bar bar-placeholder" aria-hidden="true"></div>
+              <div class="bar bar-placeholder" style:height={`${barHeightPx}px`} aria-hidden="true"></div>
             {:else}
-              <div class={{ bar: true, 'bar-right': true }}>
+              <div class={{ bar: true, 'bar-right': true }} style:height={`${barHeightPx}px`}>
                 <div
                   class="bar-fill"
                   style:width={`${mode === 'executed' ? row.right.executedMaxPct : row.right.executedPct}%`}

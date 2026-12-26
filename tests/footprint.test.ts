@@ -135,6 +135,27 @@ describe('buildOhlcAnchoredPoint', () => {
     expect(firstUpperWick.zone).toBe('upper_wick');
     expect(firstUpperWick.left.volume).toBe(20);
   });
+
+  it('emits a single [Open, Open + targetStep) representation bucket for a range-less doji', () => {
+    const point = buildOhlcAnchoredPoint({
+      timeLabel: '19:00 UTC',
+      open: 100,
+      high: 100,
+      low: 100,
+      close: 100,
+      targetStep: 2.5,
+      ticks: [{ price: 100, left: { volume: 40, executed: 25 }, right: { volume: 30, executed: 15 } }]
+    });
+
+    expect(point.rows.length).toBe(1);
+    expect(point.rows[0].price).toBe(100);
+    expect(point.rows[0].rangeLabel).toBe('100.00 – 102.50');
+    expect(point.rows[0].zone).toBe('body');
+    expect(point.rows[0].isBodyTop).toBe(true);
+    expect(point.rows[0].isBodyBottom).toBe(true);
+    expect(point.rows[0].left.executed).toBe(25);
+    expect(point.rows[0].right.executed).toBe(15);
+  });
 });
 
 describe('buildTimelinePoints', () => {

@@ -9,29 +9,42 @@
   let { mode = 'executed' }: Props = $props();
 
   const entries = buildTimelinePoints();
-  const PX_PER_UNIT = 5;
+  const minStep = Math.min(...entries.map((e) => e.point.step ?? 1));
+  const PX_PER_UNIT = Math.max(5, Math.ceil(24 / minStep));
+  const CARD_TOP_PAD = 16;
 
-  const globalHigh = Math.max(...entries.map((e) => e.point.high));
+  function topEdgePrice(point: (typeof entries)[number]['point']): number {
+    const first = point.rows[0];
+    return first ? first.price + (point.step ?? 0) : point.high;
+  }
+
+  function rowHeightFor(point: (typeof entries)[number]['point']): number {
+    return Math.max(22, Math.round((point.step ?? 1) * PX_PER_UNIT));
+  }
+
+  const globalHigh = Math.max(...entries.map((e) => topEdgePrice(e.point)), ...entries.map((e) => e.point.high));
   const globalLow = Math.min(...entries.map((e) => e.point.low));
   const yTickStep = 10;
   const maxContentHeight = Math.max(
-    ...entries.map((e) => topOffsetPx(e.point.high) + e.point.rows.length * 26 + 24)
+    ...entries.map(
+      (e) => topOffsetPx(topEdgePrice(e.point)) + e.point.rows.length * rowHeightFor(e.point) + 48
+    )
   );
-  const plotHeightPx = Math.max(Math.ceil((globalHigh - globalLow) * PX_PER_UNIT) + 24, maxContentHeight);
+  const plotHeightPx = Math.max(Math.ceil((globalHigh - globalLow) * PX_PER_UNIT) + 32, maxContentHeight);
 
   const yTicks = Array.from(
     { length: Math.floor((globalHigh - globalLow) / yTickStep) + 1 },
     (_, i) => {
       const val = globalHigh - i * yTickStep;
       return {
-        topPx: Math.round((globalHigh - val) * PX_PER_UNIT) + 8,
+        topPx: Math.round((globalHigh - val) * PX_PER_UNIT) + CARD_TOP_PAD,
         value: val.toFixed(2)
       };
     }
   );
 
-  function topOffsetPx(pointHigh: number): number {
-    return Math.max(0, Math.round((globalHigh - pointHigh) * PX_PER_UNIT));
+  function topOffsetPx(price: number): number {
+    return Math.max(0, Math.round((globalHigh - price) * PX_PER_UNIT));
   }
 </script>
 
@@ -51,9 +64,15 @@
         {#each entries as entry (entry.id)}
           <div
             class="timeline-col"
-            style:margin-top={`${topOffsetPx(entry.point.high)}px`}
+            style:margin-top={`${topOffsetPx(topEdgePrice(entry.point))}px`}
           >
-            <TimePointTable point={entry.point} compact={true} showTime={false} {mode} />
+            <TimePointTable
+              point={entry.point}
+              compact={true}
+              showTime={false}
+              rowHeightPx={rowHeightFor(entry.point)}
+              {mode}
+            />
           </div>
         {/each}
       </div>
