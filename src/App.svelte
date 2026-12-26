@@ -10,6 +10,12 @@
     computedPoint.rows.find((r) => r.price === selectedPrice) ?? computedPoint.rows[0]
   );
 
+  function toggleDirection() {
+    const prevOpen = rawPoint.open;
+    rawPoint.open = rawPoint.close;
+    rawPoint.close = prevOpen;
+  }
+
   function resetSample() {
     rawPoint = structuredClone(SAMPLE_TIME_POINT);
     selectedPrice = 102.0;
@@ -24,120 +30,103 @@
 </script>
 
 <main class="layout">
-  <div class="intro">
-    <h1>Boceto de 1 Punto (Tiempo × Precio)</h1>
-    <p>
-      Cada fila ubica un precio y muestra dos columnas con volumen, % ejecutado vs. disponible
-      y barra de dos tonos (tono claro = disponible, tono sólido = ejecutado).
-    </p>
-  </div>
+  <TimePointTable
+    point={computedPoint}
+    {selectedPrice}
+    onSelectPrice={(price) => (selectedPrice = price)}
+  />
 
-  <div class="workspace">
-    <TimePointTable
-      point={computedPoint}
-      {selectedPrice}
-      onSelectPrice={(price) => (selectedPrice = price)}
-    />
+  {#if selectedRow}
+    <aside class="controls">
+      <div class="row-actions">
+        <button type="button" onclick={toggleDirection}>
+          {computedPoint.isBullish ? 'Vela Alcista (Verde)' : 'Vela Bajista (Roja)'}
+        </button>
+        <button type="button" class="secondary" onclick={resetSample}>Reiniciar</button>
+      </div>
 
-    {#if selectedRow}
-      <aside class="inspector">
-        <h2>Nivel {selectedRow.price.toFixed(2)}</h2>
+      <label>
+        <span>Izquierda · {selectedRow.price.toFixed(2)} ({selectedRow.left.executed} / {selectedRow.left.volume})</span>
+        <input
+          type="range"
+          min="0"
+          max={selectedRow.left.volume}
+          value={selectedRow.left.executed}
+          oninput={(e) => updateSelectedExecuted('left', Number((e.currentTarget as HTMLInputElement).value))}
+        />
+      </label>
 
-        <label>
-          <span>{computedPoint.leftLabel} ejecutado ({selectedRow.left.executed} / {selectedRow.left.volume})</span>
-          <input
-            type="range"
-            min="0"
-            max={selectedRow.left.volume}
-            value={selectedRow.left.executed}
-            oninput={(e) => updateSelectedExecuted('left', Number((e.currentTarget as HTMLInputElement).value))}
-          />
-        </label>
-
-        <label>
-          <span>{computedPoint.rightLabel} ejecutado ({selectedRow.right.executed} / {selectedRow.right.volume})</span>
-          <input
-            type="range"
-            min="0"
-            max={selectedRow.right.volume}
-            value={selectedRow.right.executed}
-            oninput={(e) => updateSelectedExecuted('right', Number((e.currentTarget as HTMLInputElement).value))}
-          />
-        </label>
-
-        <button type="button" onclick={resetSample}>Restablecer ejemplo</button>
-      </aside>
-    {/if}
-  </div>
+      <label>
+        <span>Derecha · {selectedRow.price.toFixed(2)} ({selectedRow.right.executed} / {selectedRow.right.volume})</span>
+        <input
+          type="range"
+          min="0"
+          max={selectedRow.right.volume}
+          value={selectedRow.right.executed}
+          oninput={(e) => updateSelectedExecuted('right', Number((e.currentTarget as HTMLInputElement).value))}
+        />
+      </label>
+    </aside>
+  {/if}
 </main>
 
 <style>
   :global(body) {
     margin: 0;
-    background: #0b0e14;
+    background: #080b10;
     color: #e6edf3;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   .layout {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 32px 20px;
-  }
-
-  .intro h1 {
-    margin: 0 0 8px;
-    font-size: 22px;
-  }
-
-  .intro p {
-    margin: 0 0 24px;
-    color: #8b949e;
-    line-height: 1.5;
-  }
-
-  .workspace {
+    min-height: 100vh;
     display: flex;
+    justify-content: center;
+    align-items: flex-start;
     gap: 24px;
     flex-wrap: wrap;
-    align-items: flex-start;
+    padding: 40px 20px;
   }
 
-  .inspector {
-    background: #11161f;
-    border: 1px solid #263042;
-    border-radius: 10px;
-    padding: 16px;
-    width: 280px;
+  .controls {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    padding: 14px;
+    width: 260px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
-  .inspector h2 {
-    margin: 0;
-    font-size: 16px;
+  .row-actions {
+    display: flex;
+    gap: 8px;
   }
 
   label {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 13px;
-    color: #c9d1d9;
+    font-size: 12px;
+    color: #8b949e;
   }
 
   button {
+    flex: 1;
     background: #1f6feb;
     color: #ffffff;
     border: none;
     border-radius: 6px;
-    padding: 8px 12px;
+    padding: 7px 10px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
 
-  button:hover {
-    background: #388bfd;
+  button.secondary {
+    flex: 0 0 auto;
+    background: #21262d;
+    color: #c9d1d9;
   }
 </style>

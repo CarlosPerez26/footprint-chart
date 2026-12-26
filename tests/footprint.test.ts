@@ -21,10 +21,18 @@ describe('computeCellMetrics', () => {
 });
 
 describe('computeTimePoint', () => {
-  it('sorts price levels descending and computes per-cell execution percentages', () => {
+  it('sorts price levels descending and classifies OHLC body and wicks', () => {
     const computed = computeTimePoint(SAMPLE_TIME_POINT);
-    expect(computed.rows.map((r) => r.price)).toEqual([102.5, 102.25, 102.0, 101.75, 101.5]);
-    expect(computed.rows[2].left.volume).toBe(1250);
-    expect(computed.rows[2].left.executedPct).toBe(81.6);
+    expect(computed.isBullish).toBe(false);
+    expect(computed.rows.map((r) => r.price)).toEqual([
+      102.75, 102.5, 102.25, 102.0, 101.75, 101.5, 101.25
+    ]);
+    expect(computed.rows[0].zone).toBe('upper_wick');
+    expect(computed.rows[2].zone).toBe('body');
+    expect(computed.rows[2].isBodyTop).toBe(true);
+    expect(computed.rows[4].zone).toBe('body');
+    expect(computed.rows[4].isBodyBottom).toBe(true);
+    expect(computed.rows[6].zone).toBe('lower_wick');
+    expect(computed.rows[3].left.executedPct).toBe(81.6);
   });
 });

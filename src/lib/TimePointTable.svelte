@@ -14,213 +14,150 @@
   }
 </script>
 
-<section class="point-card" aria-label={`Punto de tiempo ${point.timeLabel}`}>
-  <header class="point-header">
-    <span class="axis-tag">Tiempo (X)</span>
-    <strong class="time-label">{point.timeLabel}</strong>
-  </header>
-
-  <div class="table-wrap">
-    <table class="footprint-table">
-      <thead>
-        <tr>
-          <th class="col-side">{point.leftLabel}</th>
-          <th class="col-price">Precio (Y)</th>
-          <th class="col-side">{point.rightLabel}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each point.rows as row (row.price)}
-          <tr
-            class={{ selected: selectedPrice === row.price }}
-            onclick={() => onSelectPrice?.(row.price)}
-          >
-            <td class="cell cell-left">
-              <div
-                class="bar-track bar-track-left"
-                title={`Ejecutado: ${row.left.executed} / Disponible: ${row.left.volume} (${row.left.executedPct}%)`}
-              >
-                <div
-                  class="bar-available bar-available-left"
-                  style:width={row.left.volume > 0 ? '100%' : '0%'}
-                >
-                  <div class="bar-executed bar-executed-left" style:width={`${row.left.executedPct}%`}></div>
-                </div>
-              </div>
-              <div class="cell-values">
-                <span class="vol">{formatNumber(row.left.volume)}</span>
+<section
+  class={{ 'footprint-point': true, bullish: point.isBullish, bearish: !point.isBullish }}
+  aria-label={`Vela ${point.timeLabel}`}
+>
+  <table class="fp-table">
+    <tbody>
+      {#each point.rows as row (row.price)}
+        <tr
+          class={{
+            selected: selectedPrice === row.price,
+            'zone-body': row.zone === 'body',
+            'zone-wick': row.zone !== 'body',
+            'body-top': row.isBodyTop,
+            'body-bottom': row.isBodyBottom
+          }}
+          onclick={() => onSelectPrice?.(row.price)}
+        >
+          <td class="cell">
+            <div
+              class="bar bar-left"
+              title={`Ejecutado: ${row.left.executed} / ${row.left.volume} (${row.left.executedPct}%)`}
+            >
+              <div class="bar-fill" style:width={`${row.left.executedPct}%`}></div>
+              <div class="bar-text">
                 <span class="pct">{row.left.executedPct}%</span>
+                <span class="vol">{formatNumber(row.left.volume)}</span>
               </div>
-            </td>
+            </div>
+          </td>
 
-            <td class="price-cell">{row.price.toFixed(2)}</td>
+          <td class="price-col">
+            <span class="wick-line"></span>
+            <span class="price-val">{row.price.toFixed(2)}</span>
+          </td>
 
-            <td class="cell cell-right">
-              <div
-                class="bar-track bar-track-right"
-                title={`Ejecutado: ${row.right.executed} / Disponible: ${row.right.volume} (${row.right.executedPct}%)`}
-              >
-                <div
-                  class="bar-available bar-available-right"
-                  style:width={row.right.volume > 0 ? '100%' : '0%'}
-                >
-                  <div class="bar-executed bar-executed-right" style:width={`${row.right.executedPct}%`}></div>
-                </div>
-              </div>
-              <div class="cell-values">
+          <td class="cell">
+            <div
+              class="bar bar-right"
+              title={`Ejecutado: ${row.right.executed} / ${row.right.volume} (${row.right.executedPct}%)`}
+            >
+              <div class="bar-fill" style:width={`${row.right.executedPct}%`}></div>
+              <div class="bar-text">
                 <span class="vol">{formatNumber(row.right.volume)}</span>
                 <span class="pct">{row.right.executedPct}%</span>
               </div>
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+            </div>
+          </td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+
+  <footer class="time-axis">{point.timeLabel}</footer>
 </section>
 
 <style>
-  .point-card {
-    background: #11161f;
-    border: 1px solid #263042;
-    border-radius: 10px;
-    padding: 16px;
+  .footprint-point {
+    --candle: #f85149;
+    --candle-bg: rgba(248, 81, 73, 0.22);
+    --candle-wick: rgba(248, 81, 73, 0.55);
+    --bar-avail: #1b222c;
+    --bar-exec: #3b4656;
+
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    padding: 10px;
+    width: 360px;
     color: #e6edf3;
-    max-width: 560px;
-    width: 100%;
+    user-select: none;
   }
 
-  .point-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #263042;
+  .footprint-point.bullish {
+    --candle: #2ea043;
+    --candle-bg: rgba(46, 160, 67, 0.22);
+    --candle-wick: rgba(46, 160, 67, 0.55);
   }
 
-  .axis-tag {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #8b949e;
-  }
-
-  .time-label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 14px;
-    color: #f0f6fc;
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-  }
-
-  .footprint-table {
+  .fp-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
     font-variant-numeric: tabular-nums;
-  }
-
-  th {
-    font-size: 12px;
-    font-weight: 600;
-    color: #8b949e;
-    padding: 6px 8px;
-    border-bottom: 1px solid #263042;
-    text-align: center;
-  }
-
-  .col-side {
-    width: 40%;
-  }
-
-  .col-price {
-    width: 20%;
   }
 
   tbody tr {
     cursor: pointer;
-    border-bottom: 1px solid #1b2230;
   }
 
-  tbody tr:hover {
-    background: rgba(255, 255, 255, 0.03);
-  }
-
-  tbody tr.selected {
-    background: rgba(56, 139, 253, 0.12);
-  }
-
-  .price-cell {
-    text-align: center;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    font-weight: 600;
-    color: #c9d1d9;
-    padding: 8px 6px;
-    border-left: 1px solid #263042;
-    border-right: 1px solid #263042;
+  tbody tr.selected .cell {
+    outline: 1px solid rgba(255, 255, 255, 0.22);
+    outline-offset: -1px;
   }
 
   .cell {
-    padding: 6px 8px;
-    vertical-align: middle;
+    padding: 2px 0;
+    width: 40%;
   }
 
-  .bar-track {
-    height: 10px;
-    background: #1a212e;
-    border-radius: 4px;
+  .bar {
+    position: relative;
+    height: 22px;
+    background: var(--bar-avail);
+    border-radius: 3px;
     overflow: hidden;
     display: flex;
-    margin-bottom: 4px;
+    align-items: center;
   }
 
-  .bar-track-left {
+  .bar-left {
     justify-content: flex-end;
   }
 
-  .bar-track-right {
+  .bar-right {
     justify-content: flex-start;
   }
 
-  .bar-available {
-    height: 100%;
-    display: flex;
-    border-radius: 4px;
-    overflow: hidden;
+  .bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--bar-exec);
+    transition: width 80ms linear;
   }
 
-  /* Tono claro: 100% del volumen disponible en esa celda */
-  .bar-available-left {
-    background: rgba(46, 160, 67, 0.28);
-    justify-content: flex-end;
+  .bar-left .bar-fill {
+    right: 0;
   }
 
-  .bar-available-right {
-    background: rgba(248, 81, 73, 0.28);
-    justify-content: flex-start;
+  .bar-right .bar-fill {
+    left: 0;
   }
 
-  /* Tono sólido: porcentaje ejecutado dentro del 100% disponible */
-  .bar-executed {
-    height: 100%;
-  }
-
-  .bar-executed-left {
-    background: #2ea043;
-  }
-
-  .bar-executed-right {
-    background: #f85149;
-  }
-
-  .cell-values {
+  .bar-text {
+    position: relative;
+    z-index: 1;
+    width: 100%;
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    align-items: center;
+    padding: 0 6px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1;
   }
 
   .vol {
@@ -229,6 +166,69 @@
   }
 
   .pct {
+    color: #b1bac4;
+    font-size: 10px;
+  }
+
+  .price-col {
+    position: relative;
+    width: 20%;
+    text-align: center;
+    padding: 2px 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #8b949e;
+  }
+
+  .wick-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--candle-wick);
+    z-index: 0;
+  }
+
+  .price-val {
+    position: relative;
+    z-index: 1;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  tr.zone-wick .price-val {
+    background: #0d1117;
+  }
+
+  tr.zone-body .price-col {
+    background: var(--candle-bg);
+    color: #f0f6fc;
+    border-left: 2px solid var(--candle);
+    border-right: 2px solid var(--candle);
+  }
+
+  tr.zone-body .wick-line {
+    display: none;
+  }
+
+  tr.body-top .price-col {
+    border-top: 2px solid var(--candle);
+  }
+
+  tr.body-bottom .price-col {
+    border-bottom: 2px solid var(--candle);
+  }
+
+  .time-axis {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #21262d;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
     color: #8b949e;
   }
 </style>

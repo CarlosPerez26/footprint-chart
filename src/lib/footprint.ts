@@ -13,8 +13,10 @@ export interface PriceRowInput {
 
 export interface TimePointInput {
   timeLabel: string;
-  leftLabel: string;
-  rightLabel: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
   rows: PriceRowInput[];
 }
 
@@ -25,16 +27,24 @@ export interface CellMetrics {
   executedPct: number;
 }
 
+export type CandleZone = 'upper_wick' | 'body' | 'lower_wick';
+
 export interface ComputedPriceRow {
   price: number;
+  zone: CandleZone;
+  isBodyTop: boolean;
+  isBodyBottom: boolean;
   left: CellMetrics;
   right: CellMetrics;
 }
 
 export interface ComputedTimePoint {
   timeLabel: string;
-  leftLabel: string;
-  rightLabel: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  isBullish: boolean;
   rows: ComputedPriceRow[];
 }
 
@@ -54,51 +64,56 @@ export function computeCellMetrics(cell: CellInput): CellMetrics {
   };
 }
 
-/** Ordena los niveles de precio de mayor a menor y calcula el % ejecutado por celda. */
+/** Ordena los niveles de precio de mayor a menor y clasifica cuerpo y mechas según OHLC. */
 export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
   const sortedRows = [...input.rows].sort((a, b) => b.price - a.price);
+  const bodyHigh = Math.max(input.open, input.close);
+  const bodyLow = Math.min(input.open, input.close);
+  const isBullish = input.close >= input.open;
+
+  const zones: CandleZone[] = sortedRows.map((row) => {
+    if (row.price > bodyHigh) return 'upper_wick';
+    if (row.price < bodyLow) return 'lower_wick';
+    return 'body';
+  });
 
   return {
     timeLabel: input.timeLabel,
-    leftLabel: input.leftLabel,
-    rightLabel: input.rightLabel,
-    rows: sortedRows.map((row) => ({
-      price: row.price,
-      left: computeCellMetrics(row.left),
-      right: computeCellMetrics(row.right)
-    }))
+    open: input.open,
+    high: input.high,
+    low: input.low,
+    close: input.close,
+    isBullish,
+    rows: sortedRows.map((row, idx) => {
+      const zone = zones[idx];
+      const prevZone = idx > 0 ? zones[idx - 1] : null;
+      const nextZone = idx < zones.length - 1 ? zones[idx + 1] : null;
+
+      return {
+        price: row.price,
+        zone,
+        isBodyTop: zone === 'body' && prevZone !== 'body',
+        isBodyBottom: zone === 'body' && nextZone !== 'body',
+        left: computeCellMetrics(row.left),
+        right: computeCellMetrics(row.right)
+      };
+    })
   };
 }
 
 export const SAMPLE_TIME_POINT: TimePointInput = {
-  timeLabel: '10:30:00 — 10:35:00',
-  leftLabel: 'Demanda (Bid)',
-  rightLabel: 'Oferta (Ask)',
+  timeLabel: '10:30',
+  open: 102.25,
+  high: 102.75,
+  low: 101.25,
+  close: 101.75,
   rows: [
-    {
-      price: 102.5,
-      left: { volume: 320, executed: 140 },
-      right: { volume: 680, executed: 510 }
-    },
-    {
-      price: 102.25,
-      left: { volume: 740, executed: 620 },
-      right: { volume: 910, executed: 820 }
-    },
-    {
-      price: 102.0,
-      left: { volume: 1250, executed: 1020 },
-      right: { volume: 540, executed: 270 }
-    },
-    {
-      price: 101.75,
-      left: { volume: 890, executed: 712 },
-      right: { volume: 410, executed: 164 }
-    },
-    {
-      price: 101.5,
-      left: { volume: 460, executed: 230 },
-      right: { volume: 210, executed: 63 }
-    }
+    { price: 102.75, left: { volume: 180, executed: 65 }, right: { volume: 290, executed: 210 } },
+    { price: 102.5, left: { volume: 320, executed: 140 }, right: { volume: 680, executed: 510 } },
+    { price: 102.25, left: { volume: 740, executed: 620 }, right: { volume: 910, executed: 820 } },
+    { price: 102.0, left: { volume: 1250, executed: 1020 }, right: { volume: 540, executed: 270 } },
+    { price: 101.75, left: { volume: 890, executed: 712 }, right: { volume: 410, executed: 164 } },
+    { price: 101.5, left: { volume: 460, executed: 230 }, right: { volume: 210, executed: 63 } },
+    { price: 101.25, left: { volume: 220, executed: 88 }, right: { volume: 150, executed: 45 } }
   ]
 };
