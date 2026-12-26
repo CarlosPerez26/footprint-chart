@@ -86,8 +86,8 @@
     const prevStep = pointStepX;
     const worldX = viewportEl.scrollLeft + cursorOffset;
 
-    const factor = event.deltaY < 0 ? 1.15 : 0.87;
-    const nextZoom = Math.min(4, Math.max(0.4, Number((zoom * factor).toFixed(3))));
+    const factor = event.deltaY < 0 ? 1.2 : 0.83;
+    const nextZoom = Math.min(28, Math.max(0.4, Number((zoom * factor).toFixed(3))));
     if (nextZoom === zoom) return;
 
     zoom = nextZoom;
