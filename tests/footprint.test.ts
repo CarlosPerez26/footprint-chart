@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BTCUSDT_5M_SAMPLE } from '../src/lib/btcSample';
+import { buildTimelinePoints } from '../src/lib/timelineSample';
 import {
   buildOhlcAnchoredPoint,
   computeCellMetrics,
@@ -81,5 +82,16 @@ describe('buildOhlcAnchoredPoint', () => {
     expect(lowerWick[0].left.executed).toBe(1.95);
     expect(bodyRows[3].left.rank).toBe(1);
     expect(bodyRows[3].right.rank).toBe(1);
+  });
+});
+
+describe('buildTimelinePoints', () => {
+  it('builds 4 consecutive intervals using uniform step 5.30', () => {
+    const entries = buildTimelinePoints();
+    expect(entries.map((e) => e.id)).toEqual(['18:35', '18:40', '18:45', '18:50']);
+    for (const entry of entries) {
+      expect(entry.point.step).toBe(5.3);
+      expect(entry.point.rows.length).toBeGreaterThan(0);
+    }
   });
 });

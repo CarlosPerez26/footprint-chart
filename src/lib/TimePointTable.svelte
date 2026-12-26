@@ -4,10 +4,11 @@
   interface Props {
     point: ComputedTimePoint;
     selectedPrice?: number | null;
+    compact?: boolean;
     onSelectPrice?: (price: number) => void;
   }
 
-  let { point, selectedPrice = null, onSelectPrice }: Props = $props();
+  let { point, selectedPrice = null, compact = false, onSelectPrice }: Props = $props();
 
   function formatNumber(n: number): string {
     return n.toLocaleString('es-ES');
@@ -19,7 +20,12 @@
 </script>
 
 <section
-  class={{ 'footprint-point': true, bullish: point.isBullish, bearish: !point.isBullish }}
+  class={{
+    'footprint-point': true,
+    compact,
+    bullish: point.isBullish,
+    bearish: !point.isBullish
+  }}
   aria-label={`Vela ${point.timeLabel}`}
 >
   <table class="fp-table">
@@ -95,8 +101,14 @@
     border-radius: 8px;
     padding: 10px;
     width: 400px;
+    flex-shrink: 0;
     color: #e6edf3;
     user-select: none;
+  }
+
+  .footprint-point.compact {
+    width: 280px;
+    padding: 8px;
   }
 
   .footprint-point.bullish {
