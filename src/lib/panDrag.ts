@@ -1,8 +1,10 @@
-/** Habilita desplazamiento horizontal al mantener presionado el clic sobre un contenedor scrollable. */
+/** Habilita desplazamiento horizontal y vertical al mantener presionado el clic sobre un contenedor scrollable. */
 export function dragScroll(node: HTMLElement) {
   let isDragging = false;
   let startX = 0;
+  let startY = 0;
   let startScrollLeft = 0;
+  let startScrollTop = 0;
 
   const isInteractiveTarget = (target: EventTarget | null): boolean => {
     if (!(target instanceof Element)) return false;
@@ -13,15 +15,17 @@ export function dragScroll(node: HTMLElement) {
     if (event.button !== 0 || isInteractiveTarget(event.target)) return;
     isDragging = true;
     startX = event.clientX;
+    startY = event.clientY;
     startScrollLeft = node.scrollLeft;
+    startScrollTop = node.scrollTop;
     node.classList.add('is-grabbing');
     node.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: PointerEvent) => {
     if (!isDragging) return;
-    const dx = event.clientX - startX;
-    node.scrollLeft = startScrollLeft - dx;
+    node.scrollLeft = startScrollLeft - (event.clientX - startX);
+    node.scrollTop = startScrollTop - (event.clientY - startY);
   };
 
   const stopDrag = (event: PointerEvent) => {
