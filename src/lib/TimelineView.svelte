@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import TimePointTable from './TimePointTable.svelte';
   import type { ComputedPriceRow, ComputedTimePoint } from './footprint';
   import { dragScroll } from './panDrag';
@@ -12,49 +13,122 @@
   let { mode = 'executed', onInspectRow }: Props = $props();
 
   const entries = buildTimelinePoints();
-  const minStep = Math.min(...entries.map((e) => e.point.step ?? 1));
-  const PX_PER_UNIT = Math.max(5, Math.ceil(24 / minStep));
   const CARD_TOP_PAD = 16;
+  const COL_GAP = 14;
 
-  function topEdgePrice(point: (typeof entries)[number]['point']): number {
+  let frameEl: HTMLElement | undefined = $state();
+  let scrollLeft = $state(0);
+  let viewportWidth = $state(1100);
+
+  const colWidth = $derived(mode === 'executed' ? 240 : 360);
+  const colStride = $derived(colWidth + COL_GAP);
+
+  const visibleRange = $derived.by(() => {
+    const first = Math.max(0, Math.floor(scrollLeft / colStride));
+    const last = Math.min(
+      entries.length - 1,
+      Math.max(first, Math.floor((scrollLeft + Math.max(colWidth, viewportWidth) - 1) / colStride))
+    );
+    return { first, last };
+  });
+
+  const visibleEntries = $derived(entries.slice(visibleRange.first, visibleRange.last + 1));
+  const anchorEntry = $derived(visibleEntries[visibleEntries.length - 1] ?? entries[entries.length - 1]);
+
+  function topEdgePrice(point: ComputedTimePoint): number {
     const first = point.rows[0];
     return first ? first.price + (point.step ?? 0) : point.high;
   }
 
-  function rowHeightFor(point: (typeof entries)[number]['point']): number {
-    return Math.max(22, Math.round((point.step ?? 1) * PX_PER_UNIT));
+  function bottomEdgePrice(point: ComputedTimePoint): number {
+    const last = point.rows[point.rows.length - 1];
+    return last ? last.price : point.low;
   }
 
-  const globalHigh = Math.max(...entries.map((e) => topEdgePrice(e.point)), ...entries.map((e) => e.point.high));
-  const globalLow = Math.min(...entries.map((e) => e.point.low));
-  const yTickStep = globalHigh - globalLow > 150 ? 25 : 10;
-  const maxContentHeight = Math.max(
-    ...entries.map(
-      (e) => topOffsetPx(topEdgePrice(e.point)) + e.point.rows.length * rowHeightFor(e.point) + 48
+  const pxPerUnit = $derived.by(() => {
+    const anchorStep = anchorEntry?.point.step ?? 5;
+    return Math.min(12, Math.max(3.5, 26 / Math.max(0.5, anchorStep)));
+  });
+
+  function rowHeightFor(point: ComputedTimePoint): number {
+    return Math.max(20, Math.round((point.step ?? 1) * pxPerUnit));
+  }
+
+  const viewHigh = $derived(
+    Math.max(
+      ...visibleEntries.map((e) => topEdgePrice(e.point)),
+      ...visibleEntries.map((e) => e.point.high)
     )
   );
-  const plotHeightPx = Math.max(Math.ceil((globalHigh - globalLow) * PX_PER_UNIT) + 32, maxContentHeight);
-
-  const yTicks = Array.from(
-    { length: Math.floor((globalHigh - globalLow) / yTickStep) + 1 },
-    (_, i) => {
-      const val = globalHigh - i * yTickStep;
-      return {
-        topPx: Math.round((globalHigh - val) * PX_PER_UNIT) + CARD_TOP_PAD,
-        value: val.toFixed(2)
-      };
-    }
+  const viewLow = $derived(
+    Math.min(
+      ...visibleEntries.map((e) => bottomEdgePrice(e.point)),
+      ...visibleEntries.map((e) => e.point.low)
+    )
   );
 
+  const yTickStep = $derived.by(() => {
+    const span = viewHigh - viewLow;
+    if (span > 160) return 25;
+    if (span > 60) return 10;
+    return 5;
+  });
+
   function topOffsetPx(price: number): number {
-    return Math.max(0, Math.round((globalHigh - price) * PX_PER_UNIT));
+    return Math.round((viewHigh - price) * pxPerUnit);
+  }
+
+  const maxVisibleHeight = $derived(
+    Math.max(
+      ...visibleEntries.map(
+        (e) =>
+          Math.max(0, topOffsetPx(topEdgePrice(e.point))) +
+          e.point.rows.length * rowHeightFor(e.point) +
+          48
+      )
+    )
+  );
+
+  const plotHeightPx = $derived(
+    Math.max(Math.ceil((viewHigh - viewLow) * pxPerUnit) + 32, maxVisibleHeight)
+  );
+
+  const yTicks = $derived.by(() => {
+    const topTick = Math.floor(viewHigh / yTickStep) * yTickStep;
+    const bottomTick = Math.ceil(viewLow / yTickStep) * yTickStep;
+    const ticks: { topPx: number; value: string }[] = [];
+    for (let val = topTick; val >= bottomTick - 1e-6; val -= yTickStep) {
+      ticks.push({
+        topPx: Math.round((viewHigh - val) * pxPerUnit) + CARD_TOP_PAD,
+        value: val.toFixed(2)
+      });
+    }
+    return ticks;
+  });
+
+  onMount(() => {
+    if (!frameEl) return;
+    viewportWidth = frameEl.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (frameEl) viewportWidth = frameEl.clientWidth;
+    });
+    ro.observe(frameEl);
+    return () => ro.disconnect();
+  });
+
+  function onScroll() {
+    if (frameEl) {
+      scrollLeft = frameEl.scrollLeft;
+    }
   }
 </script>
 
 <section
+  bind:this={frameEl}
   class={{ 'chart-frame': true, 'executed-mode': mode === 'executed' }}
   aria-label="Gráfico footprint con ejes de tiempo y nivel"
   use:dragScroll
+  onscroll={onScroll}
 >
   <div class="plot-area">
     <div class="plot-canvas" style:min-height={`${plotHeightPx}px`}>
@@ -135,6 +209,7 @@
     padding: 8px 12px 12px 4px;
     border-bottom: 1px solid #30363d;
     border-right: 1px solid #30363d;
+    overflow-y: hidden;
   }
 
   .grid-lines {
