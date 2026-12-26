@@ -22,6 +22,13 @@
   function formatNumber(n: number): string {
     return n.toLocaleString('es-ES');
   }
+
+  const leftTotal = $derived(
+    mode === 'executed' ? point.totals.leftExecuted : point.totals.leftVolume
+  );
+  const rightTotal = $derived(
+    mode === 'executed' ? point.totals.rightExecuted : point.totals.rightVolume
+  );
 </script>
 
 <section
@@ -100,16 +107,22 @@
     </tbody>
   </table>
 
-  {#if showTime || point.step}
-    <footer class="time-axis">
-      {#if showTime}
-        <span>{point.timeLabel}</span>
-      {/if}
-      {#if point.step}
-        <span class="step-tag">Δ {point.step.toFixed(2)}</span>
-      {/if}
-    </footer>
-  {/if}
+  <footer class="time-axis">
+    {#if showTime}
+      <span>{point.timeLabel}</span>
+    {/if}
+    <span
+      class="totals-tag"
+      title={mode === 'executed'
+        ? 'Acumulado ejecutado (izq / der)'
+        : 'Acumulado disponible (izq / der)'}
+    >
+      {formatNumber(leftTotal)} / {formatNumber(rightTotal)}
+    </span>
+    {#if point.step}
+      <span class="step-tag">Δ {point.step.toFixed(2)}</span>
+    {/if}
+  </footer>
 </section>
 
 <style>
@@ -313,5 +326,11 @@
   .step-tag {
     color: #6e7681;
     font-size: 10px;
+  }
+
+  .totals-tag {
+    color: #c9d1d9;
+    font-size: 10px;
+    font-weight: 600;
   }
 </style>

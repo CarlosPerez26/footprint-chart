@@ -64,6 +64,12 @@ export interface ComputedTimePoint {
   close: number;
   step?: number;
   isBullish: boolean;
+  totals: {
+    leftVolume: number;
+    rightVolume: number;
+    leftExecuted: number;
+    rightExecuted: number;
+  };
   rows: ComputedPriceRow[];
 }
 
@@ -100,6 +106,25 @@ function assignColumnStats(cells: CellMetrics[]): void {
     cell.executedMaxPct =
       maxExecuted > 0 ? Math.round((cell.executed / maxExecuted) * 1000) / 10 : 0;
   }
+}
+
+function computeColumnTotals(rows: ComputedPriceRow[]) {
+  let leftVolume = 0;
+  let rightVolume = 0;
+  let leftExecuted = 0;
+  let rightExecuted = 0;
+  for (const r of rows) {
+    leftVolume += r.left.volume;
+    rightVolume += r.right.volume;
+    leftExecuted += r.left.executed;
+    rightExecuted += r.right.executed;
+  }
+  return {
+    leftVolume: roundTo(leftVolume, 2),
+    rightVolume: roundTo(rightVolume, 2),
+    leftExecuted: roundTo(leftExecuted, 2),
+    rightExecuted: roundTo(rightExecuted, 2)
+  };
 }
 
 function assignColumnRanks(cells: CellMetrics[]): void {
@@ -207,6 +232,7 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
     close: input.close,
     step: roundTo(step, 2),
     isBullish: input.close >= input.open,
+    totals: computeColumnTotals(computedRows),
     rows: computedRows
   };
 }
@@ -254,6 +280,7 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
     low: input.low,
     close: input.close,
     isBullish,
+    totals: computeColumnTotals(computedRows),
     rows: computedRows
   };
 }

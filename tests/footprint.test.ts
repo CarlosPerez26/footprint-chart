@@ -86,6 +86,13 @@ describe('computeTimePoint', () => {
     expect(point.rows[1].left.executedMaxPct).toBe(100);
     expect(point.rows[0].right.executedMaxPct).toBe(100);
     expect(point.rows[1].right.executedMaxPct).toBe(33.3);
+
+    expect(point.totals).toEqual({
+      leftVolume: 1500,
+      rightVolume: 1000,
+      leftExecuted: 400,
+      rightExecuted: 400
+    });
   });
 });
 
