@@ -141,6 +141,7 @@
     --bar-avail: #1b222c;
     --bar-exec: #3b4656;
 
+    box-sizing: border-box;
     background: #0d1117;
     border: 1px solid #21262d;
     border-radius: 8px;
