@@ -1,134 +1,50 @@
 <script lang="ts">
   import TimePointTable from './lib/TimePointTable.svelte';
   import { BTCUSDT_5M_SAMPLE } from './lib/btcSample';
-  import {
-    buildOhlcAnchoredPoint,
-    computeTimePoint,
-    SAMPLE_TIME_POINT,
-    type AnchoredCandleInput,
-    type TimePointInput
-  } from './lib/footprint';
+  import { buildOhlcAnchoredPoint } from './lib/footprint';
 
-  let mode = $state<'btcusdt' | 'manual'>('btcusdt');
-  let btcCandle = $state<AnchoredCandleInput>(structuredClone(BTCUSDT_5M_SAMPLE));
-  let manualPoint = $state<TimePointInput>(structuredClone(SAMPLE_TIME_POINT));
-  let selectedPrice = $state<number | null>(49619.9);
-
-  const computedPoint = $derived(
-    mode === 'btcusdt' ? buildOhlcAnchoredPoint(btcCandle) : computeTimePoint(manualPoint)
-  );
-  const selectedRow = $derived(
-    computedPoint.rows.find((r) => r.price === selectedPrice) ?? computedPoint.rows[0]
-  );
-
-  function switchMode(next: 'btcusdt' | 'manual') {
-    mode = next;
-    selectedPrice = next === 'btcusdt' ? 49619.9 : 102.0;
-  }
-
-  function toggleDirection() {
-    if (mode === 'btcusdt') {
-      const prevOpen = btcCandle.open;
-      btcCandle.open = btcCandle.close;
-      btcCandle.close = prevOpen;
-    } else {
-      const prevOpen = manualPoint.open;
-      manualPoint.open = manualPoint.close;
-      manualPoint.close = prevOpen;
-    }
-  }
-
-  function resetSample() {
-    if (mode === 'btcusdt') {
-      btcCandle = structuredClone(BTCUSDT_5M_SAMPLE);
-      selectedPrice = 49619.9;
-    } else {
-      manualPoint = structuredClone(SAMPLE_TIME_POINT);
-      selectedPrice = 102.0;
-    }
-  }
-
-  function updateManualExecuted(side: 'left' | 'right', value: number) {
-    const idx = manualPoint.rows.findIndex((r) => r.price === selectedRow?.price);
-    if (idx >= 0) {
-      manualPoint.rows[idx][side].executed = value;
-    }
-  }
+  const computedPoint = buildOhlcAnchoredPoint(BTCUSDT_5M_SAMPLE);
 </script>
 
 <main class="layout">
-  <TimePointTable
-    point={computedPoint}
-    {selectedPrice}
-    onSelectPrice={(price) => (selectedPrice = price)}
-  />
+  <TimePointTable point={computedPoint} />
 
-  <aside class="controls">
-    <div class="row-actions">
-      <button
-        type="button"
-        class={{ secondary: mode !== 'btcusdt' }}
-        onclick={() => switchMode('btcusdt')}
-      >
-        BTCUSDT 5m
-      </button>
-      <button
-        type="button"
-        class={{ secondary: mode !== 'manual' }}
-        onclick={() => switchMode('manual')}
-      >
-        Ejemplo 0.25
-      </button>
+  <aside class="legend" aria-label="Leyenda del gráfico">
+    <h2>Cómo leer este punto (Vela 5m)</h2>
+
+    <div class="legend-block">
+      <h3>Estructura</h3>
+      <ul>
+        <li><strong>Izquierda:</strong> Demanda (Bid)</li>
+        <li><strong>Centro:</strong> Nivel de precio (escalón Δ ${computedPoint.step?.toFixed(2)})</li>
+        <li><strong>Derecha:</strong> Oferta (Ask)</li>
+      </ul>
     </div>
 
-    <div class="row-actions">
-      <button type="button" onclick={toggleDirection}>
-        {computedPoint.isBullish ? 'Vela Alcista (Verde)' : 'Vela Bajista (Roja)'}
-      </button>
-      <button type="button" class="secondary" onclick={resetSample}>Reiniciar</button>
+    <div class="legend-block">
+      <h3>Barras (por celda)</h3>
+      <ul>
+        <li><span class="swatch avail"></span> <strong>Ancho total (100%):</strong> liquidez disponible en libro</li>
+        <li><span class="swatch exec"></span> <strong>Relleno sólido:</strong> % ejecutado sobre lo disponible</li>
+        <li><strong>#1 / %:</strong> puesto independiente por columna según volumen realmente ejecutado (el <code>#1</code> va resaltado)</li>
+      </ul>
     </div>
 
-    {#if mode === 'btcusdt'}
-      <label>
-        <span>Paso objetivo: ${btcCandle.targetStep} (real: ${computedPoint.step?.toFixed(2)})</span>
-        <input
-          type="range"
-          min="3"
-          max="12"
-          step="1"
-          value={btcCandle.targetStep}
-          oninput={(e) => (btcCandle.targetStep = Number((e.currentTarget as HTMLInputElement).value))}
-        />
-      </label>
-      <div class="ohlc-summary">
-        <span>O: {computedPoint.open.toFixed(2)}</span>
-        <span>H: {computedPoint.high.toFixed(2)}</span>
-        <span>L: {computedPoint.low.toFixed(2)}</span>
-        <span>C: {computedPoint.close.toFixed(2)}</span>
-      </div>
-    {:else if selectedRow}
-      <label>
-        <span>Izquierda · {selectedRow.price.toFixed(2)} ({selectedRow.left.executed} / {selectedRow.left.volume})</span>
-        <input
-          type="range"
-          min="0"
-          max={selectedRow.left.volume}
-          value={selectedRow.left.executed}
-          oninput={(e) => updateManualExecuted('left', Number((e.currentTarget as HTMLInputElement).value))}
-        />
-      </label>
+    <div class="legend-block">
+      <h3>Límites de la vela (OHLC)</h3>
+      <ul>
+        <li><span class="swatch bear"></span> <strong>Cuerpo rojo (bajista):</strong> apertura arriba, cierre abajo</li>
+        <li><span class="swatch bull"></span> <strong>Cuerpo verde (alcista):</strong> apertura abajo, cierre arriba</li>
+        <li><span class="swatch wick"></span> <strong>Línea vertical:</strong> mechas hacia máximo (H) y mínimo (L)</li>
+      </ul>
+    </div>
 
-      <label>
-        <span>Derecha · {selectedRow.price.toFixed(2)} ({selectedRow.right.executed} / {selectedRow.right.volume})</span>
-        <input
-          type="range"
-          min="0"
-          max={selectedRow.right.volume}
-          value={selectedRow.right.executed}
-          oninput={(e) => updateManualExecuted('right', Number((e.currentTarget as HTMLInputElement).value))}
-        />
-      </label>
-    {/if}
+    <div class="ohlc-values">
+      <span>O: {computedPoint.open.toFixed(2)}</span>
+      <span>H: {computedPoint.high.toFixed(2)}</span>
+      <span>L: {computedPoint.low.toFixed(2)}</span>
+      <span>C: {computedPoint.close.toFixed(2)}</span>
+    </div>
   </aside>
 </main>
 
@@ -150,56 +66,94 @@
     padding: 40px 20px;
   }
 
-  .controls {
+  .legend {
     background: #0d1117;
     border: 1px solid #21262d;
     border-radius: 8px;
-    padding: 14px;
-    width: 280px;
+    padding: 16px;
+    width: 310px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
 
-  .row-actions {
-    display: flex;
-    gap: 8px;
+  .legend h2 {
+    margin: 0;
+    font-size: 14px;
+    color: #f0f6fc;
+    border-bottom: 1px solid #21262d;
+    padding-bottom: 8px;
   }
 
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 12px;
+  .legend-block h3 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     color: #8b949e;
   }
 
-  .ohlc-summary {
+  .legend-block ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: #c9d1d9;
+    line-height: 1.4;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+
+  .swatch.avail {
+    background: #1b222c;
+    border: 1px solid #30363d;
+  }
+
+  .swatch.exec {
+    background: #3b4656;
+  }
+
+  .swatch.bear {
+    background: rgba(248, 81, 73, 0.35);
+    border: 1px solid #f85149;
+  }
+
+  .swatch.bull {
+    background: rgba(46, 160, 67, 0.35);
+    border: 1px solid #2ea043;
+  }
+
+  .swatch.wick {
+    width: 2px;
+    height: 12px;
+    margin: 0 8px 0 4px;
+    background: rgba(248, 81, 73, 0.75);
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #f0f6fc;
+  }
+
+  .ohlc-values {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #21262d;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
-    color: #c9d1d9;
-    padding-top: 6px;
-    border-top: 1px solid #21262d;
-  }
-
-  button {
-    flex: 1;
-    background: #1f6feb;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    padding: 7px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  button.secondary {
-    flex: 0 0 auto;
-    background: #21262d;
-    color: #c9d1d9;
+    color: #8b949e;
   }
 </style>
