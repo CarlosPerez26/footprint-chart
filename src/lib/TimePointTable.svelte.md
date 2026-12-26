@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/lib/TimePointTable.svelte`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/TimePointTable.svelte` en la referencia Git `b08c8cd` (huella física SHA-256 `9c308da0a1efeffc98dfea56bd5fbbfa5a1ef2802384226bb7c01a3e7b1a6561`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 3 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/TimePointTable.svelte` en la referencia Git `b5779d9` (huella física SHA-256 `4f9ca934100ed03459cf206e6163f0176970dc2038dc121cbb5168f2ee8cb38b`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 3 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 > **Limitaciones de extracción (`with_unresolved_references`):** El markup <template> de .svelte no se analiza estáticamente; las referencias provienen únicamente de <script>.
 
@@ -16,11 +16,11 @@ En el plano de auditoría, esta unidad corresponde a la afirmación canónica `c
 
 ### `formatRankPct` (`L16-L18`)
 
-Dentro de la dimensión `capabilities` (bloque `formatRankPct` en las líneas 16-18), formatea la etiqueta combinada de puesto por volumen ejecutado y porcentaje dentro de cada barra. En cuanto a su contrato de entrada y salida, espera el puesto opcional rank y el porcentaje ejecutado pct y devuelve cadena formateada '#1 / 81.6%' o '- / 0%'.
+Dentro de la dimensión `capabilities` (bloque `formatRankPct` en las líneas 16-18), formatea de forma segura la etiqueta combinada de puesto por columna y porcentaje ejecutado dentro de cada barra. En cuanto a su contrato de entrada y salida, espera el puesto opcional rank (number | null | undefined) y el porcentaje ejecutado pct y devuelve cadena formateada '#1 / 81.6%' o '- / 0%'.
 
-Respecto a su lógica e invariantes, antepone '#' cuando rank es numérico y '-' cuando es null. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios ninguno. Frente a condiciones de error, si rank es null muestra '- / pct%' sin fallar. La evidencia directa observada confirma que formatRankPct combina rank y pct en formato '#rank / pct%'.
+Respecto a su lógica e invariantes, antepone '#' solo cuando typeof rank === 'number'. Opera bajo un modelo de ejecución `sync`, produciendo como efectos secundarios ninguno. Frente a condiciones de error, si rank es null o undefined muestra '- / pct%'. La evidencia directa observada confirma que formatRankPct verifica typeof rank === 'number' antes de formatear '#rank / pct%'.
 
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-1ba8e538-e498-47ee-b7a0-becd2763f726` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `11cebe0140aca1610afbb372e70d7b3349abce5d119e0cb02eee036e14aeb0b3`. Como observación de auditoría adicional: Formato compacto '#puesto / pct%' pensado para leerse dentro de barras estrechas.
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-1ba8e538-e498-47ee-b7a0-becd2763f726` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `83df1b89e365321c3dbe473e4a1c38d125106312196ad2e4a3d327d6bdb5b578`. Como observación de auditoría adicional: Valida typeof rank === 'number' para evitar mostrar '#undefined' durante recargas HMR o valores nulos.
 
 ### `svelte_template` (`L19-L79`)
 

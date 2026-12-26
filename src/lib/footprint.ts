@@ -67,7 +67,21 @@ export function computeCellMetrics(cell: CellInput): CellMetrics {
   };
 }
 
-/** Ordena los niveles de precio de mayor a menor, clasifica cuerpo/mechas y asigna ranking por ejecutado. */
+function assignColumnRanks(cells: CellMetrics[]): void {
+  const active = cells.filter((c) => c.executed > 0).sort((a, b) => b.executed - a.executed);
+  let currentRank = 0;
+  let prevExecuted = -1;
+
+  for (let i = 0; i < active.length; i++) {
+    if (active[i].executed !== prevExecuted) {
+      currentRank = i + 1;
+      prevExecuted = active[i].executed;
+    }
+    active[i].rank = currentRank;
+  }
+}
+
+/** Ordena los niveles de precio de mayor a menor, clasifica cuerpo/mechas y asigna ranking independiente por columna. */
 export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
   const sortedRows = [...input.rows].sort((a, b) => b.price - a.price);
   const bodyHigh = Math.max(input.open, input.close);
@@ -95,22 +109,8 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
     };
   });
 
-  const rankedCells: CellMetrics[] = [];
-  for (const row of computedRows) {
-    if (row.left.executed > 0) rankedCells.push(row.left);
-    if (row.right.executed > 0) rankedCells.push(row.right);
-  }
-  rankedCells.sort((a, b) => b.executed - a.executed);
-
-  let currentRank = 0;
-  let prevExecuted = -1;
-  for (let i = 0; i < rankedCells.length; i++) {
-    if (rankedCells[i].executed !== prevExecuted) {
-      currentRank = i + 1;
-      prevExecuted = rankedCells[i].executed;
-    }
-    rankedCells[i].rank = currentRank;
-  }
+  assignColumnRanks(computedRows.map((r) => r.left));
+  assignColumnRanks(computedRows.map((r) => r.right));
 
   return {
     timeLabel: input.timeLabel,

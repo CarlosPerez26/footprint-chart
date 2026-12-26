@@ -13,8 +13,8 @@
     return n.toLocaleString('es-ES');
   }
 
-  function formatRankPct(rank: number | null, pct: number): string {
-    return rank !== null ? `#${rank} / ${pct}%` : `- / ${pct}%`;
+  function formatRankPct(rank: number | null | undefined, pct: number): string {
+    return typeof rank === 'number' ? `#${rank} / ${pct}%` : `- / ${pct}%`;
   }
 </script>
 
