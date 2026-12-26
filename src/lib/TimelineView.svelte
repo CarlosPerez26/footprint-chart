@@ -25,6 +25,8 @@
     nextEndTime: number | null;
     cacheHits: number;
     fetchedCount: number;
+    tradesUnavailableCount?: number;
+    truncatedCount?: number;
   }
 
   let { mode = 'executed', onInspectRow, onHistoryChange }: Props = $props();
@@ -163,7 +165,11 @@
         historicalMode = Boolean(replaceAll && endTime);
         lastSeenClosedEnd =
           data.candles[data.candles.length - 1]?.closeTime ?? latestClosedEndMs();
-        statusText = `${data.symbol} ${data.interval} · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
+        const warnParts: string[] = [];
+        if (data.tradesUnavailableCount) warnParts.push(`sin aggTrades (>48h) en ${data.tradesUnavailableCount}`);
+        if (data.truncatedCount) warnParts.push(`truncadas: ${data.truncatedCount}`);
+        const warnSuffix = warnParts.length > 0 ? ` · ${warnParts.join(' · ')}` : '';
+        statusText = `${data.symbol} ${data.interval} · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})${warnSuffix}`;
         syncModalHistory(entries);
         await focusLatestCandle();
       } else {
@@ -177,7 +183,11 @@
         const prevScrollLeft = frameEl?.scrollLeft ?? 0;
         entries = [...prepended, ...entries];
         nextEndTime = data.nextEndTime;
-        statusText = `${data.symbol} ${data.interval} · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})`;
+        const warnParts: string[] = [];
+        if (data.tradesUnavailableCount) warnParts.push(`sin aggTrades (>48h) en ${data.tradesUnavailableCount}`);
+        if (data.truncatedCount) warnParts.push(`truncadas: ${data.truncatedCount}`);
+        const warnSuffix = warnParts.length > 0 ? ` · ${warnParts.join(' · ')}` : '';
+        statusText = `${data.symbol} ${data.interval} · ${entries.length} velas (SQLite: ${data.cacheHits} | Binance: ${data.fetchedCount})${warnSuffix}`;
         syncModalHistory(entries);
         await tick();
         if (frameEl && prepended.length > 0) {

@@ -19,6 +19,8 @@ export interface PaginatedCandlesResult {
   nextEndTime: number | null;
   cacheHits: number;
   fetchedCount: number;
+  tradesUnavailableCount: number;
+  truncatedCount: number;
 }
 
 interface RawDbRow {
@@ -36,10 +38,17 @@ interface RawDbRow {
 }
 
 interface RawAggTrade {
+  a: number;
   p: string;
   q: string;
   T: number;
   m: boolean;
+}
+
+interface AggTradesFetchResult {
+  ticks: PriceRowInput[];
+  truncated: boolean;
+  tradesUnavailable: boolean;
 }
 
 export type FetchLike = (input: string) => Promise<{
@@ -123,23 +132,43 @@ async function fetchAggTradesForWindow(
   symbol: string,
   startTime: number,
   endTime: number,
-  fetchFn: FetchLike
-): Promise<PriceRowInput[]> {
+  fetchFn: FetchLike,
+  nowMs = Date.now()
+): Promise<AggTradesFetchResult> {
   const buckets = new Map<number, { leftExec: number; rightExec: number }>();
-  let curStart = startTime;
+  let nextFromId: number | null = null;
+  let truncated = false;
+  const maxPages = 200;
 
-  for (let page = 0; page < 200; page++) {
-    const url = `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${encodeURIComponent(
-      symbol
-    )}&startTime=${curStart}&endTime=${endTime}&limit=1000`;
+  for (let page = 0; page < maxPages; page++) {
+    const url =
+      nextFromId !== null
+        ? `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${encodeURIComponent(
+            symbol
+          )}&fromId=${nextFromId}&limit=1000`
+        : `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${encodeURIComponent(
+            symbol
+          )}&startTime=${startTime}&endTime=${endTime}&limit=1000`;
+
     const res = await fetchFn(url);
     if (!res.ok) {
+      const olderThan48h = endTime < nowMs - 47 * 3600 * 1000;
+      if (olderThan48h && res.status >= 400 && res.status < 500) {
+        return { ticks: [], truncated: false, tradesUnavailable: true };
+      }
       throw new Error(`Binance aggTrades HTTP ${res.status}`);
     }
+
     const batch = (await res.json()) as RawAggTrade[];
     if (!Array.isArray(batch) || batch.length === 0) break;
 
+    let reachedWindowEnd = false;
     for (const tr of batch) {
+      if (tr.T > endTime) {
+        reachedWindowEnd = true;
+        break;
+      }
+      if (tr.T < startTime) continue;
       const price = Math.round(Number(tr.p) * 100) / 100;
       const qty = Number(tr.q);
       if (!Number.isFinite(price) || !Number.isFinite(qty) || qty <= 0) continue;
@@ -155,13 +184,18 @@ async function fetchAggTradesForWindow(
       }
     }
 
-    if (batch.length < 1000) break;
-    const nextStart = batch[batch.length - 1].T + 1;
-    if (nextStart > endTime || nextStart <= curStart) break;
-    curStart = nextStart;
+    if (reachedWindowEnd || batch.length < 1000) break;
+
+    const lastTrade = batch[batch.length - 1];
+    if (typeof lastTrade.a !== 'number' || !Number.isFinite(lastTrade.a)) break;
+    if (page === maxPages - 1) {
+      truncated = true;
+      break;
+    }
+    nextFromId = lastTrade.a + 1;
   }
 
-  return Array.from(buckets.entries())
+  const ticks = Array.from(buckets.entries())
     .sort((a, b) => b[0] - a[0])
     .map(([price, b]) => {
       const le = Math.round(b.leftExec * 1000) / 1000;
@@ -172,6 +206,8 @@ async function fetchAggTradesForWindow(
         right: { volume: re > 0 ? Math.round((re * 1.25 + 1.2) * 1000) / 1000 : 1.2, executed: re }
       };
     });
+
+  return { ticks, truncated, tradesUnavailable: false };
 }
 
 async function mapWithConcurrency<T, R>(
@@ -244,7 +280,9 @@ export async function getPaginatedCandles(
       candles: cachedAsc,
       nextEndTime: cachedAsc[0].openTime - 1,
       cacheHits: cachedAsc.length,
-      fetchedCount: 0
+      fetchedCount: 0,
+      tradesUnavailableCount: 0,
+      truncatedCount: 0
     };
   }
 
@@ -273,10 +311,16 @@ export async function getPaginatedCandles(
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  const fetchedRecords = await mapWithConcurrency(missingKlines, 4, async (k) => {
+  const nowMs = options.nowMs ?? Date.now();
+  let tradesUnavailableCount = 0;
+  let truncatedCount = 0;
+
+  const fetchedItems = await mapWithConcurrency(missingKlines, 4, async (k) => {
     const openTime = Number(k[0]);
     const closeTime = Number(k[6]);
-    const ticks = await fetchAggTradesForWindow(symbol, openTime, closeTime, fetchFn);
+    const agg = await fetchAggTradesForWindow(symbol, openTime, closeTime, fetchFn, nowMs);
+    if (agg.tradesUnavailable) tradesUnavailableCount++;
+    if (agg.truncated) truncatedCount++;
     const record: CachedCandleRecord = {
       symbol,
       interval,
@@ -288,25 +332,27 @@ export async function getPaginatedCandles(
       low: Number(k[3]),
       close: Number(k[4]),
       targetStep,
-      ticks
+      ticks: agg.ticks
     };
-    return record;
+    return { record, persist: !agg.tradesUnavailable };
   });
 
-  for (const record of fetchedRecords) {
-    insertStmt.run(
-      record.symbol,
-      record.interval,
-      record.openTime,
-      record.closeTime,
-      record.timeLabel,
-      record.open,
-      record.high,
-      record.low,
-      record.close,
-      record.targetStep,
-      JSON.stringify(record.ticks)
-    );
+  for (const { record, persist } of fetchedItems) {
+    if (persist) {
+      insertStmt.run(
+        record.symbol,
+        record.interval,
+        record.openTime,
+        record.closeTime,
+        record.timeLabel,
+        record.open,
+        record.high,
+        record.low,
+        record.close,
+        record.targetStep,
+        JSON.stringify(record.ticks)
+      );
+    }
     byOpenTime.set(record.openTime, record);
   }
 
@@ -321,6 +367,8 @@ export async function getPaginatedCandles(
     candles,
     nextEndTime: candles.length > 0 ? candles[0].openTime - 1 : null,
     cacheHits,
-    fetchedCount: fetchedRecords.length
+    fetchedCount: fetchedItems.length,
+    tradesUnavailableCount,
+    truncatedCount
   };
 }
