@@ -23,6 +23,7 @@ export interface TimePointInput {
 
 export interface AnchoredCandleInput {
   timeLabel: string;
+  openTime?: number;
   open: number;
   high: number;
   low: number;
@@ -58,6 +59,7 @@ export interface ComputedPriceRow {
 
 export interface ComputedTimePoint {
   timeLabel: string;
+  openTime?: number;
   open: number;
   high: number;
   low: number;
@@ -71,6 +73,14 @@ export interface ComputedTimePoint {
     rightExecuted: number;
   };
   rows: ComputedPriceRow[];
+}
+
+export function formatTimeLabel(timeLabel: string, openTime?: number): string {
+  if (typeof openTime !== 'number' || !Number.isFinite(openTime)) return timeLabel;
+  const d = new Date(openTime);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${timeLabel} / ${hh}:${mm}`;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -292,6 +302,7 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
 
   return {
     timeLabel: input.timeLabel,
+    openTime: input.openTime,
     open: input.open,
     high: input.high,
     low: input.low,
@@ -340,6 +351,7 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
 
   return {
     timeLabel: input.timeLabel,
+    openTime: input.openTime,
     open: input.open,
     high: input.high,
     low: input.low,

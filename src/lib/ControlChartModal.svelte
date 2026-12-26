@@ -51,6 +51,15 @@
     return PAD_LEFT + index * pointStepX;
   }
 
+  function formatAxisTime(p: { timeLabel: string; openTime?: number }): string {
+    const utc = p.timeLabel.replace(' UTC', '');
+    if (typeof p.openTime !== 'number' || !Number.isFinite(p.openTime)) return utc;
+    const d = new Date(p.openTime);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${utc}/${hh}:${mm}`;
+  }
+
   let viewportEl: HTMLDivElement | undefined = $state();
 
   onMount(() => {
@@ -254,7 +263,7 @@
               text-anchor="middle"
               class={{ 'x-label': true, 'x-source': isSource }}
             >
-              {p.timeLabel.replace(' UTC', '')}
+              {formatAxisTime(p)}
             </text>
           {/each}
         </svg>

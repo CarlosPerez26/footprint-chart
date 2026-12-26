@@ -4,6 +4,7 @@
   import type { ControlHistoryPoint } from './controlChart';
   import {
     buildOhlcAnchoredPoint,
+    formatTimeLabel,
     type AnchoredCandleInput,
     type ComputedPriceRow,
     type ComputedTimePoint
@@ -102,6 +103,7 @@
     onHistoryChange?.(
       list.map(({ point }) => ({
         timeLabel: point.timeLabel,
+        openTime: point.openTime,
         open: point.open,
         high: point.high,
         low: point.low,
@@ -223,7 +225,7 @@
       {#each entries as entry (entry.id)}
         <div class="x-tick">
           <span class="x-mark"></span>
-          <span>{entry.point.timeLabel}</span>
+          <span>{formatTimeLabel(entry.point.timeLabel, entry.point.openTime)}</span>
         </div>
       {/each}
     </div>

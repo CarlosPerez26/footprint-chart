@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComputedPriceRow, ComputedTimePoint } from './footprint';
+  import { formatTimeLabel, type ComputedPriceRow, type ComputedTimePoint } from './footprint';
 
   interface Props {
     point: ComputedTimePoint;
@@ -117,7 +117,7 @@
 
   <footer class="time-axis">
     {#if showTime}
-      <span>{point.timeLabel}</span>
+      <span>{formatTimeLabel(point.timeLabel, point.openTime)}</span>
     {/if}
     <span
       class="totals-tag"

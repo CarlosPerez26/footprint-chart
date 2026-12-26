@@ -2,6 +2,7 @@ import type { ComputedPriceRow, ComputedTimePoint } from './footprint';
 
 export interface ControlHistoryPoint {
   timeLabel: string;
+  openTime?: number;
   open: number;
   high: number;
   low: number;
