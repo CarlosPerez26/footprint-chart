@@ -20,7 +20,7 @@
   const BASE_STEP_X = 64;
 
   let zoom = $state(1);
-  const pointStepX = $derived(Math.max(22, Math.round(BASE_STEP_X * zoom)));
+  const pointStepX = $derived(Math.max(12, Math.round(BASE_STEP_X * zoom)));
   const svgWidth = $derived(
     Math.max(540, PAD_LEFT * 2 + Math.max(0, analysis.points.length - 1) * pointStepX + 24)
   );
@@ -35,12 +35,10 @@
       spec.centerLow,
       ...analysis.points.flatMap((p) => [p.high, p.low])
     ];
-    const rawMin = Math.min(...vals);
-    const rawMax = Math.max(...vals);
-    const baseSpan = Math.max(4, rawMax - rawMin);
-    const centerMid = (spec.centerLow + spec.centerHigh) / 2;
-    const zoomedHalfSpan = (baseSpan * 1.24) / 2 / zoom;
-    return { min: centerMid - zoomedHalfSpan, max: centerMid + zoomedHalfSpan };
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const pad = Math.max(2, (max - min) * 0.12);
+    return { min: min - pad, max: max + pad };
   });
 
   function yFor(price: number): number {
@@ -87,11 +85,11 @@
     const worldX = viewportEl.scrollLeft + cursorOffset;
 
     const factor = event.deltaY < 0 ? 1.2 : 0.83;
-    const nextZoom = Math.min(28, Math.max(0.4, Number((zoom * factor).toFixed(3))));
+    const nextZoom = Math.min(6, Math.max(0.25, Number((zoom * factor).toFixed(3))));
     if (nextZoom === zoom) return;
 
     zoom = nextZoom;
-    const nextStep = Math.max(22, Math.round(BASE_STEP_X * nextZoom));
+    const nextStep = Math.max(12, Math.round(BASE_STEP_X * nextZoom));
     const ratio = nextStep / prevStep;
     requestAnimationFrame(() => {
       if (viewportEl) {

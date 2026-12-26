@@ -108,6 +108,8 @@
   onMount(() => {
     if (!frameEl) return;
     viewportWidth = frameEl.clientWidth;
+    frameEl.scrollLeft = Math.max(0, frameEl.scrollWidth - frameEl.clientWidth);
+    scrollLeft = frameEl.scrollLeft;
     const ro = new ResizeObserver(() => {
       if (frameEl) viewportWidth = frameEl.clientWidth;
     });
