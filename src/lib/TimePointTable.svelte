@@ -1,23 +1,36 @@
 <script lang="ts">
-  import type { ComputedTimePoint } from './footprint';
+  import { groupVisibleRows, type ComputedTimePoint } from './footprint';
 
   interface Props {
     point: ComputedTimePoint;
     mode?: 'book' | 'executed';
-    selectedPrice?: number | null;
     compact?: boolean;
     showTime?: boolean;
-    onSelectPrice?: (price: number) => void;
   }
 
   let {
     point,
     mode = 'executed',
-    selectedPrice = null,
     compact = false,
-    showTime = true,
-    onSelectPrice
+    showTime = true
   }: Props = $props();
+
+  let hiddenPrices = $state<number[]>([]);
+
+  const visibleItems = $derived(groupVisibleRows(point.rows, new Set(hiddenPrices)));
+
+  function hidePrice(price: number): void {
+    if (!hiddenPrices.includes(price)) {
+      hiddenPrices = [...hiddenPrices, price];
+    }
+  }
+
+  function revealTopFromGap(prices: number[]): void {
+    const target = prices[0];
+    if (target !== undefined) {
+      hiddenPrices = hiddenPrices.filter((p) => p !== target);
+    }
+  }
 
   function formatNumber(n: number): string {
     return n.toLocaleString('es-ES');
@@ -43,66 +56,88 @@
 >
   <table class="fp-table">
     <tbody>
-      {#each point.rows as row (row.price)}
-        <tr
-          class={{
-            selected: selectedPrice === row.price,
-            'zone-body': row.zone === 'body',
-            'zone-wick': row.zone !== 'body',
-            'body-top': row.isBodyTop,
-            'body-bottom': row.isBodyBottom
-          }}
-          onclick={() => onSelectPrice?.(row.price)}
-        >
-          <td class="cell">
-            <div
-              class={{ bar: true, 'bar-left': true }}
-              title={mode === 'executed'
-                ? `Ejecutado: ${row.left.executed} (${row.left.executedSharePct}% del total de la columna)`
-                : `Ejecutado: ${row.left.executed} / ${row.left.volume} (${row.left.executedPct}%)`}
-            >
-              <div
-                class="bar-fill"
-                style:width={`${mode === 'executed' ? row.left.executedMaxPct : row.left.executedPct}%`}
-              ></div>
-              <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
-                {#if mode === 'executed'}
-                  <span class="vol">{formatNumber(row.left.executed)}</span>
-                {:else}
-                  <span class="pct">{row.left.executedPct}%</span>
-                  <span class="vol">{formatNumber(row.left.volume)}</span>
-                {/if}
+      {#each visibleItems as item (item.type === 'row' ? item.row.price : item.key)}
+        {#if item.type === 'gap'}
+          <tr class="gap-row">
+            <td colspan="4" class="gap-cell">
+              <button
+                type="button"
+                class="gap-btn"
+                onclick={() => revealTopFromGap(item.hiddenPrices)}
+                aria-label={`Mostrar escalón oculto (${item.hiddenPrices.length} ocultos)`}
+              >
+                <span class="gap-line"></span>
+              </button>
+            </td>
+          </tr>
+        {:else}
+          {@const row = item.row}
+          <tr
+            class={{
+              'zone-body': row.zone === 'body',
+              'zone-wick': row.zone !== 'body',
+              'body-top': row.isBodyTop,
+              'body-bottom': row.isBodyBottom
+            }}
+          >
+            <td class="cell">
+              <div class={{ bar: true, 'bar-left': true }}>
+                <div
+                  class="bar-fill"
+                  style:width={`${mode === 'executed' ? row.left.executedMaxPct : row.left.executedPct}%`}
+                ></div>
+                <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
+                  {#if mode === 'executed'}
+                    <span class="vol">{formatNumber(row.left.executed)}</span>
+                  {:else}
+                    <span class="pct">{row.left.executedPct}%</span>
+                    <span class="vol">{formatNumber(row.left.volume)}</span>
+                  {/if}
+                </div>
               </div>
-            </div>
-          </td>
+            </td>
 
-          <td class="price-col" title={row.rangeLabel}>
-            <span class="wick-line"></span>
-            <span class="price-val">{row.price.toFixed(2)}</span>
-          </td>
+            <td class="price-col">
+              <span class="wick-line"></span>
+              <span class="price-val">{row.price.toFixed(2)}</span>
+            </td>
 
-          <td class="cell">
-            <div
-              class={{ bar: true, 'bar-right': true }}
-              title={mode === 'executed'
-                ? `Ejecutado: ${row.right.executed} (${row.right.executedSharePct}% del total de la columna)`
-                : `Ejecutado: ${row.right.executed} / ${row.right.volume} (${row.right.executedPct}%)`}
-            >
-              <div
-                class="bar-fill"
-                style:width={`${mode === 'executed' ? row.right.executedMaxPct : row.right.executedPct}%`}
-              ></div>
-              <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
-                {#if mode === 'executed'}
-                  <span class="vol">{formatNumber(row.right.executed)}</span>
-                {:else}
-                  <span class="vol">{formatNumber(row.right.volume)}</span>
-                  <span class="pct">{row.right.executedPct}%</span>
-                {/if}
+            <td class="cell">
+              <div class={{ bar: true, 'bar-right': true }}>
+                <div
+                  class="bar-fill"
+                  style:width={`${mode === 'executed' ? row.right.executedMaxPct : row.right.executedPct}%`}
+                ></div>
+                <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
+                  {#if mode === 'executed'}
+                    <span class="vol">{formatNumber(row.right.executed)}</span>
+                  {:else}
+                    <span class="vol">{formatNumber(row.right.volume)}</span>
+                    <span class="pct">{row.right.executedPct}%</span>
+                  {/if}
+                </div>
               </div>
-            </div>
-          </td>
-        </tr>
+            </td>
+
+            <td class="eye-col">
+              <button
+                type="button"
+                class="eye-btn"
+                onclick={() => hidePrice(row.price)}
+                aria-label={`Ocultar escalón ${row.price.toFixed(2)}`}
+              >
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+                  <path
+                    d="M1.5 8s2.3-4 6.5-4 6.5 4 6.5 4-2.3 4-6.5 4-6.5-4-6.5-4Z"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                  />
+                  <circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        {/if}
       {/each}
     </tbody>
   </table>
@@ -157,11 +192,11 @@
   }
 
   .footprint-point.executed-mode .cell {
-    width: 36%;
+    width: 34%;
   }
 
   .footprint-point.executed-mode .price-col {
-    width: 28%;
+    width: 26%;
   }
 
   .footprint-point.bullish {
@@ -177,18 +212,62 @@
     font-variant-numeric: tabular-nums;
   }
 
-  tbody tr {
+  .cell {
+    padding: 2px 0;
+    width: 38%;
+  }
+
+  .eye-col {
+    width: 20px;
+    padding: 0 0 0 4px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .eye-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: #6e7681;
     cursor: pointer;
   }
 
-  tbody tr.selected .cell {
-    outline: 1px solid rgba(255, 255, 255, 0.22);
-    outline-offset: -1px;
+  .eye-btn:hover {
+    color: #e6edf3;
+    background: rgba(110, 118, 129, 0.18);
   }
 
-  .cell {
-    padding: 2px 0;
-    width: 40%;
+  .gap-cell {
+    padding: 1px 0;
+  }
+
+  .gap-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 10px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .gap-line {
+    display: block;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: #484f58;
+  }
+
+  .gap-btn:hover .gap-line {
+    background: #8b949e;
   }
 
   .bar {
