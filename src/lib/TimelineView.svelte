@@ -4,36 +4,176 @@
 
   const entries = buildTimelinePoints();
   const ROW_HEIGHT_PX = 26;
-  const globalHigh = Math.max(...entries.map((e) => e.point.high));
+  const GRID_STEP = 5.3;
 
-  function topOffsetPx(pointHigh: number, step = 5.3): number {
+  const globalHigh = Math.max(...entries.map((e) => e.point.high));
+  const globalLow = Math.min(...entries.map((e) => e.point.low));
+  const totalSteps = Math.max(1, Math.ceil((globalHigh - globalLow) / GRID_STEP));
+  const plotHeightPx = totalSteps * ROW_HEIGHT_PX + 16;
+
+  const yTicks = Array.from({ length: Math.floor(totalSteps / 2) + 1 }, (_, i) => {
+    const idx = i * 2;
+    return {
+      topPx: idx * ROW_HEIGHT_PX + 8,
+      value: (globalHigh - idx * GRID_STEP).toFixed(2)
+    };
+  });
+
+  function topOffsetPx(pointHigh: number, step = GRID_STEP): number {
     const stepsBelow = Math.max(0, Math.round((globalHigh - pointHigh) / step));
     return stepsBelow * ROW_HEIGHT_PX;
   }
 </script>
 
-<section class="timeline-strip" aria-label="Línea de tiempo footprint">
-  {#each entries as entry (entry.id)}
-    <div
-      class="timeline-col"
-      style:margin-top={`${topOffsetPx(entry.point.high, entry.point.step)}px`}
-    >
-      <TimePointTable point={entry.point} compact={true} />
+<section class="chart-frame" aria-label="Gráfico footprint con ejes de tiempo y nivel">
+  <div class="plot-area">
+    <div class="plot-canvas" style:min-height={`${plotHeightPx}px`}>
+      <div class="grid-lines" aria-hidden="true">
+        {#each yTicks as tick (tick.value)}
+          <div class="grid-line" style:top={`${tick.topPx}px`}></div>
+        {/each}
+      </div>
+
+      <div class="columns-row">
+        {#each entries as entry (entry.id)}
+          <div
+            class="timeline-col"
+            style:margin-top={`${topOffsetPx(entry.point.high, entry.point.step)}px`}
+          >
+            <TimePointTable point={entry.point} compact={true} showFooter={false} />
+          </div>
+        {/each}
+      </div>
     </div>
-  {/each}
+
+    <aside class="y-axis" aria-label="Eje vertical de nivel" style:min-height={`${plotHeightPx}px`}>
+      {#each yTicks as tick (tick.value)}
+        <div class="y-tick" style:top={`${tick.topPx}px`}>
+          <span class="y-mark"></span>
+          <span>{tick.value}</span>
+        </div>
+      {/each}
+    </aside>
+  </div>
+
+  <div class="x-axis-row">
+    <div class="x-axis">
+      {#each entries as entry (entry.id)}
+        <div class="x-tick">
+          <span class="x-mark"></span>
+          <span>{entry.point.timeLabel}</span>
+        </div>
+      {/each}
+    </div>
+    <div class="x-corner"></div>
+  </div>
 </section>
 
 <style>
-  .timeline-strip {
+  .chart-frame {
+    background: #0b0f15;
+    border: 1px solid #21262d;
+    border-radius: 10px;
+    padding: 16px;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .plot-area {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .plot-canvas {
+    position: relative;
+    padding: 8px 12px 12px 4px;
+    border-bottom: 1px solid #30363d;
+    border-right: 1px solid #30363d;
+  }
+
+  .grid-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .grid-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(48, 54, 61, 0.45);
+  }
+
+  .columns-row {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    overflow-x: auto;
-    padding: 8px 4px 20px;
-    max-width: 100%;
   }
 
   .timeline-col {
+    flex-shrink: 0;
+  }
+
+  .y-axis {
+    position: relative;
+    width: 78px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #30363d;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #8b949e;
+  }
+
+  .y-tick {
+    position: absolute;
+    left: 0;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .y-mark {
+    width: 5px;
+    height: 1px;
+    background: #484f58;
+  }
+
+  .x-axis-row {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .x-axis {
+    display: flex;
+    gap: 14px;
+    padding: 0 12px 0 4px;
+  }
+
+  .x-tick {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #8b949e;
+  }
+
+  .x-mark {
+    width: 1px;
+    height: 5px;
+    background: #484f58;
+  }
+
+  .x-corner {
+    width: 78px;
     flex-shrink: 0;
   }
 </style>

@@ -1,6 +1,6 @@
 # Gemelo Auditable: `src/lib/TimePointTable.svelte`
 
-Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/TimePointTable.svelte` en la referencia Git `774dc31` (huella física SHA-256 `9e5a10fc154c2eb361ced7763ca299b725d20619a74c265a8b546fc6e953e881`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 3 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
+Este documento es una vista proyectada en lenguaje natural a partir del conocimiento canónico registrado para `src/lib/TimePointTable.svelte` en la referencia Git `81fb416` (huella física SHA-256 `3f77fae2b01c3ed8aed3074f91b3a24c4e561fa90ff9c60668d021d77bdfe09f`). Ejes de estado: `knowledge_validity`: `fresh`, `investigation_coverage`: `investigated`, `extraction_capability`: `with_unresolved_references`. Consolida 3 afirmaciones, 0 `logic_specs`, 0 `failure_modes`, 0 `state_machines` y 0 `discrepancies`, por lo que no debe editarse como una fuente de verdad independiente.
 
 > **Limitaciones de extracción (`with_unresolved_references`):** El markup <template> de .svelte no se analiza estáticamente; las referencias provienen únicamente de <script>.
 
@@ -22,11 +22,11 @@ Respecto a su lógica e invariantes, antepone '#' solo cuando typeof rank === 'n
 
 En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-1ba8e538-e498-47ee-b7a0-becd2763f726` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `83df1b89e365321c3dbe473e4a1c38d125106312196ad2e4a3d327d6bdb5b578`. Como observación de auditoría adicional: Valida typeof rank === 'number' para evitar mostrar '#undefined' durante recargas HMR o valores nulos.
 
-### `svelte_template` (`L20-L90`)
+### `svelte_template` (`L26-L99`)
 
-Dentro de la dimensión `capabilities` (bloque `svelte_template` en las líneas 20-90), renderiza la vela footprint minimalista con barras de dos tonos, '#puesto / %', límites OHLC y modo compacto. En cuanto a su contrato de entrada y salida, espera point, selectedPrice opcional, compact opcional y callback onSelectPrice y devuelve tabla minimalista HTML/CSS de un punto OHLC en tamaño normal o compacto.
+Dentro de la dimensión `capabilities` (bloque `svelte_template` en las líneas 26-99), renderiza la vela footprint minimalista con pie de tiempo opcional para reutilizarse en gráficos con eje X compartido. En cuanto a su contrato de entrada y salida, espera point, selectedPrice, compact, showFooter y onSelectPrice y devuelve tabla minimalista HTML/CSS de un punto OHLC con pie configurable.
 
-Respecto a su lógica e invariantes, cada celda ocupa 100% de su volumen disponible, muestra volumen y '#puesto / %', y dibuja cuerpo/mechas OHLC y Δ al pie. Opera bajo un modelo de ejecución `reactive_dom`, produciendo como efectos secundarios emite evento onSelectPrice al hacer clic en una fila de precio. Frente a condiciones de error, si onSelectPrice es undefined utiliza encadenamiento opcional (?.) sin fallar. La evidencia directa observada confirma que svelte_template añade clase compact condicional al section.footprint-point.
+Respecto a su lógica e invariantes, renderiza barras de dos tonos, '#puesto / %', límites OHLC y pie opcional según showFooter. Opera bajo un modelo de ejecución `reactive_dom`, produciendo como efectos secundarios emite evento onSelectPrice al hacer clic en una fila. Frente a condiciones de error, showFooter por defecto en true para mantener intacta la vista de 1 punto. La evidencia directa observada confirma que svelte_template condiciona el footer a {#if showFooter}.
 
-En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-52dfa600-6373-4a34-9721-147c214ecf44` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `82d0d8359a56e785c3dfe720ede18a17026acb7ac06fa7f7b9b76dd4df977007`. Como observación de auditoría adicional: Soporta modo compact (280px) para la vista de línea de tiempo sin duplicar componente.
+En el plano de auditoría, esta unidad corresponde a la afirmación canónica `clm-52dfa600-6373-4a34-9721-147c214ecf44` con naturaleza epistémica `direct_evidence` y estado actual `analyzed`, anclada al bloque mediante el hash SHA-256 `697d8be27dffe9e8489ac42a3f0fbb05fe53fbdc69caa26c5f99c15c202e206c`. Como observación de auditoría adicional: showFooter permite ocultar el pie de tiempo en /timeline para que la hora venga del eje X compartido.
 

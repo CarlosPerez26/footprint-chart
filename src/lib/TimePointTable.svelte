@@ -5,10 +5,17 @@
     point: ComputedTimePoint;
     selectedPrice?: number | null;
     compact?: boolean;
+    showFooter?: boolean;
     onSelectPrice?: (price: number) => void;
   }
 
-  let { point, selectedPrice = null, compact = false, onSelectPrice }: Props = $props();
+  let {
+    point,
+    selectedPrice = null,
+    compact = false,
+    showFooter = true,
+    onSelectPrice
+  }: Props = $props();
 
   function formatNumber(n: number): string {
     return n.toLocaleString('es-ES');
@@ -80,12 +87,14 @@
     </tbody>
   </table>
 
-  <footer class="time-axis">
-    <span>{point.timeLabel}</span>
-    {#if point.step}
-      <span class="step-tag">Δ {point.step.toFixed(2)}</span>
-    {/if}
-  </footer>
+  {#if showFooter}
+    <footer class="time-axis">
+      <span>{point.timeLabel}</span>
+      {#if point.step}
+        <span class="step-tag">Δ {point.step.toFixed(2)}</span>
+      {/if}
+    </footer>
+  {/if}
 </section>
 
 <style>
