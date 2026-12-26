@@ -28,6 +28,7 @@
   class={{
     'footprint-point': true,
     compact,
+    'executed-mode': mode === 'executed',
     bullish: point.isBullish,
     bearish: !point.isBullish
   }}
@@ -132,6 +133,22 @@
   .footprint-point.compact {
     width: 360px;
     padding: 8px;
+  }
+
+  .footprint-point.executed-mode {
+    width: 260px;
+  }
+
+  .footprint-point.compact.executed-mode {
+    width: 240px;
+  }
+
+  .footprint-point.executed-mode .cell {
+    width: 36%;
+  }
+
+  .footprint-point.executed-mode .price-col {
+    width: 28%;
   }
 
   .footprint-point.bullish {

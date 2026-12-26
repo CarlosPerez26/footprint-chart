@@ -35,7 +35,10 @@
   }
 </script>
 
-<section class="chart-frame" aria-label="Gráfico footprint con ejes de tiempo y nivel">
+<section
+  class={{ 'chart-frame': true, 'executed-mode': mode === 'executed' }}
+  aria-label="Gráfico footprint con ejes de tiempo y nivel"
+>
   <div class="plot-area">
     <div class="plot-canvas" style:min-height={`${plotHeightPx}px`}>
       <div class="grid-lines" aria-hidden="true">
@@ -174,6 +177,10 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11px;
     color: #8b949e;
+  }
+
+  .chart-frame.executed-mode .x-tick {
+    width: 240px;
   }
 
   .x-mark {
