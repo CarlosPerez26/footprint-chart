@@ -2,6 +2,12 @@
   import TimePointTable from './TimePointTable.svelte';
   import { buildTimelinePoints } from './timelineSample';
 
+  interface Props {
+    mode?: 'book' | 'executed';
+  }
+
+  let { mode = 'book' }: Props = $props();
+
   const entries = buildTimelinePoints();
   const PX_PER_UNIT = 5;
 
@@ -44,7 +50,7 @@
             class="timeline-col"
             style:margin-top={`${topOffsetPx(entry.point.high)}px`}
           >
-            <TimePointTable point={entry.point} compact={true} showTime={false} />
+            <TimePointTable point={entry.point} compact={true} showTime={false} {mode} />
           </div>
         {/each}
       </div>

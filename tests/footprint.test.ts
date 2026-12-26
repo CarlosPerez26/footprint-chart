@@ -63,6 +63,25 @@ describe('computeTimePoint', () => {
     expect(point.rows[0].right.rank).toBe(1);
     expect(point.rows[1].right.rank).toBe(2);
   });
+
+  it('calculates executedSharePct independently per column relative to column executed sum', () => {
+    const point = computeTimePoint({
+      timeLabel: '10:40',
+      open: 100,
+      high: 101,
+      low: 100,
+      close: 101,
+      rows: [
+        { price: 101, left: { volume: 1000, executed: 100 }, right: { volume: 500, executed: 300 } },
+        { price: 100, left: { volume: 500, executed: 300 }, right: { volume: 500, executed: 100 } }
+      ]
+    });
+
+    expect(point.rows[0].left.executedSharePct).toBe(25);
+    expect(point.rows[1].left.executedSharePct).toBe(75);
+    expect(point.rows[0].right.executedSharePct).toBe(75);
+    expect(point.rows[1].right.executedSharePct).toBe(25);
+  });
 });
 
 describe('buildOhlcAnchoredPoint', () => {

@@ -36,6 +36,8 @@ export interface CellMetrics {
   executed: number;
   /** Porcentaje ejecutado respecto al volumen disponible de la propia celda (0..100). */
   executedPct: number;
+  /** Participación porcentual de lo ejecutado en esta celda respecto al total ejecutado de su columna (0..100). */
+  executedSharePct: number;
   /** Puesto independiente en su columna ordenado por volumen realmente ejecutado. */
   rank: number | null;
 }
@@ -81,8 +83,17 @@ export function computeCellMetrics(cell: CellInput): CellMetrics {
     volume: roundTo(safeVolume, 3),
     executed: roundTo(safeExecuted, 3),
     executedPct,
+    executedSharePct: 0,
     rank: null
   };
+}
+
+function assignColumnSharePcts(cells: CellMetrics[]): void {
+  const totalExecuted = cells.reduce((acc, c) => acc + c.executed, 0);
+  for (const cell of cells) {
+    cell.executedSharePct =
+      totalExecuted > 0 ? Math.round((cell.executed / totalExecuted) * 1000) / 10 : 0;
+  }
 }
 
 function assignColumnRanks(cells: CellMetrics[]): void {
@@ -175,8 +186,12 @@ export function buildOhlcAnchoredPoint(input: AnchoredCandleInput): ComputedTime
     right: computeCellMetrics({ volume: b.rightVol, executed: b.rightExec })
   }));
 
-  assignColumnRanks(computedRows.map((r) => r.left));
-  assignColumnRanks(computedRows.map((r) => r.right));
+  const leftCells = computedRows.map((r) => r.left);
+  const rightCells = computedRows.map((r) => r.right);
+  assignColumnSharePcts(leftCells);
+  assignColumnSharePcts(rightCells);
+  assignColumnRanks(leftCells);
+  assignColumnRanks(rightCells);
 
   return {
     timeLabel: input.timeLabel,
@@ -219,8 +234,12 @@ export function computeTimePoint(input: TimePointInput): ComputedTimePoint {
     };
   });
 
-  assignColumnRanks(computedRows.map((r) => r.left));
-  assignColumnRanks(computedRows.map((r) => r.right));
+  const leftCells = computedRows.map((r) => r.left);
+  const rightCells = computedRows.map((r) => r.right);
+  assignColumnSharePcts(leftCells);
+  assignColumnSharePcts(rightCells);
+  assignColumnRanks(leftCells);
+  assignColumnRanks(rightCells);
 
   return {
     timeLabel: input.timeLabel,

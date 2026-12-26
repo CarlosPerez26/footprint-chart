@@ -3,6 +3,7 @@
 
   interface Props {
     point: ComputedTimePoint;
+    mode?: 'book' | 'executed';
     selectedPrice?: number | null;
     compact?: boolean;
     showTime?: boolean;
@@ -11,6 +12,7 @@
 
   let {
     point,
+    mode = 'book',
     selectedPrice = null,
     compact = false,
     showTime = true,
@@ -19,10 +21,6 @@
 
   function formatNumber(n: number): string {
     return n.toLocaleString('es-ES');
-  }
-
-  function formatRankPct(rank: number | null | undefined, pct: number): string {
-    return typeof rank === 'number' ? `#${rank} / ${pct}%` : `- / ${pct}%`;
   }
 </script>
 
@@ -50,15 +48,22 @@
         >
           <td class="cell">
             <div
-              class={{ bar: true, 'bar-left': true, 'top-exec': row.left.rank === 1 }}
-              title={`Ejecutado: ${row.left.executed} / ${row.left.volume} (${row.left.executedPct}%)`}
+              class={{ bar: true, 'bar-left': true }}
+              title={mode === 'executed'
+                ? `Ejecutado: ${row.left.executed} (${row.left.executedSharePct}% del total de la columna)`
+                : `Ejecutado: ${row.left.executed} / ${row.left.volume} (${row.left.executedPct}%)`}
             >
-              <div class="bar-fill" style:width={`${row.left.executedPct}%`}></div>
-              <div class="bar-text">
-                <span class={{ pct: true, 'pct-top': row.left.rank === 1 }}>
-                  {formatRankPct(row.left.rank, row.left.executedPct)}
-                </span>
-                <span class="vol">{formatNumber(row.left.volume)}</span>
+              <div
+                class="bar-fill"
+                style:width={`${mode === 'executed' ? row.left.executedSharePct : row.left.executedPct}%`}
+              ></div>
+              <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
+                {#if mode === 'executed'}
+                  <span class="vol">{formatNumber(row.left.executed)}</span>
+                {:else}
+                  <span class="pct">{row.left.executedPct}%</span>
+                  <span class="vol">{formatNumber(row.left.volume)}</span>
+                {/if}
               </div>
             </div>
           </td>
@@ -70,15 +75,22 @@
 
           <td class="cell">
             <div
-              class={{ bar: true, 'bar-right': true, 'top-exec': row.right.rank === 1 }}
-              title={`Ejecutado: ${row.right.executed} / ${row.right.volume} (${row.right.executedPct}%)`}
+              class={{ bar: true, 'bar-right': true }}
+              title={mode === 'executed'
+                ? `Ejecutado: ${row.right.executed} (${row.right.executedSharePct}% del total de la columna)`
+                : `Ejecutado: ${row.right.executed} / ${row.right.volume} (${row.right.executedPct}%)`}
             >
-              <div class="bar-fill" style:width={`${row.right.executedPct}%`}></div>
-              <div class="bar-text">
-                <span class="vol">{formatNumber(row.right.volume)}</span>
-                <span class={{ pct: true, 'pct-top': row.right.rank === 1 }}>
-                  {formatRankPct(row.right.rank, row.right.executedPct)}
-                </span>
+              <div
+                class="bar-fill"
+                style:width={`${mode === 'executed' ? row.right.executedSharePct : row.right.executedPct}%`}
+              ></div>
+              <div class={{ 'bar-text': true, 'executed-only': mode === 'executed' }}>
+                {#if mode === 'executed'}
+                  <span class="vol">{formatNumber(row.right.executed)}</span>
+                {:else}
+                  <span class="vol">{formatNumber(row.right.volume)}</span>
+                  <span class="pct">{row.right.executedPct}%</span>
+                {/if}
               </div>
             </div>
           </td>
@@ -198,6 +210,14 @@
     white-space: nowrap;
   }
 
+  .bar-left .bar-text.executed-only {
+    justify-content: flex-end;
+  }
+
+  .bar-right .bar-text.executed-only {
+    justify-content: flex-start;
+  }
+
   .vol {
     color: #f0f6fc;
     font-weight: 600;
@@ -206,15 +226,6 @@
   .pct {
     color: #b1bac4;
     font-size: 10px;
-  }
-
-  .pct-top {
-    color: #f0f6fc;
-    font-weight: 700;
-  }
-
-  .bar.top-exec {
-    box-shadow: inset 0 0 0 1px rgba(240, 246, 252, 0.35);
   }
 
   .price-col {

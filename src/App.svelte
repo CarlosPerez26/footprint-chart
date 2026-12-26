@@ -11,6 +11,8 @@
   }
 
   let route = $state<'single' | 'timeline'>(readRoute());
+  let executedOnlyMode = $state(false);
+  const mode = $derived<'book' | 'executed'>(executedOnlyMode ? 'executed' : 'book');
 
   function navigate(next: 'single' | 'timeline', event: MouseEvent) {
     event.preventDefault();
@@ -42,15 +44,19 @@
     >
       Línea de tiempo
     </a>
+    <label class="mode-toggle">
+      <input type="checkbox" bind:checked={executedOnlyMode} />
+      <span>Solo ejecutado (% del total de columna)</span>
+    </label>
   </nav>
 
   {#if route === 'timeline'}
     <main class="timeline-layout">
-      <TimelineView />
+      <TimelineView {mode} />
     </main>
   {:else}
     <main class="layout">
-      <TimePointTable point={computedPoint} />
+      <TimePointTable point={computedPoint} {mode} />
 
       <aside class="legend" aria-label="Leyenda del gráfico">
         <h2>Cómo leer este punto</h2>
@@ -66,11 +72,18 @@
 
         <div class="legend-block">
           <h3>Barras (por celda)</h3>
-          <ul>
-            <li><span class="swatch avail"></span> <strong>Ancho total (100%):</strong> total disponible</li>
-            <li><span class="swatch exec"></span> <strong>Relleno sólido:</strong> % ejecutado sobre lo disponible</li>
-            <li><strong>#1 / %:</strong> puesto independiente por columna según volumen realmente ejecutado (el <code>#1</code> va resaltado)</li>
-          </ul>
+          {#if mode === 'executed'}
+            <ul>
+              <li><span class="swatch exec"></span> <strong>Relleno sólido:</strong> participación sobre el total ejecutado de su columna</li>
+              <li><strong>Número:</strong> volumen absoluto realmente ejecutado en el escalón</li>
+            </ul>
+          {:else}
+            <ul>
+              <li><span class="swatch avail"></span> <strong>Ancho total (100%):</strong> total disponible</li>
+              <li><span class="swatch exec"></span> <strong>Relleno sólido:</strong> % ejecutado sobre lo disponible</li>
+              <li><strong>% y número:</strong> porcentaje ejecutado y volumen disponible en el escalón</li>
+            </ul>
+          {/if}
         </div>
 
         <div class="legend-block">
@@ -110,8 +123,30 @@
   .top-nav {
     display: flex;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 14px 20px 0;
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #21262d;
+    background: #0d1117;
+    color: #c9d1d9;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .mode-toggle input {
+    accent-color: #388bfd;
+    cursor: pointer;
   }
 
   .top-nav a {
