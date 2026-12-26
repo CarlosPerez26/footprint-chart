@@ -114,15 +114,6 @@
         {/each}
       </div>
     </div>
-
-    <aside class="y-axis" aria-label="Eje vertical de nivel" style:height={`${plotHeightPx}px`}>
-      {#each yTicks as tick (tick.value)}
-        <div class="y-tick" style:top={`${tick.topPx}px`}>
-          <span class="y-mark"></span>
-          <span>{tick.value}</span>
-        </div>
-      {/each}
-    </aside>
   </div>
 
   <div class="x-axis-row">
@@ -134,7 +125,6 @@
         </div>
       {/each}
     </div>
-    <div class="x-corner"></div>
   </div>
 </section>
 
@@ -168,7 +158,6 @@
     position: relative;
     padding: 8px 12px 12px 4px;
     border-bottom: 1px solid #30363d;
-    border-right: 1px solid #30363d;
     overflow: hidden;
   }
 
@@ -196,36 +185,6 @@
 
   .timeline-col {
     flex-shrink: 0;
-  }
-
-  .y-axis {
-    position: sticky;
-    right: 0;
-    z-index: 4;
-    width: 78px;
-    flex-shrink: 0;
-    background: #0b0f15;
-    border-left: 1px solid #30363d;
-    border-bottom: 1px solid #30363d;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    color: #8b949e;
-  }
-
-  .y-tick {
-    position: absolute;
-    left: 0;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-
-  .y-mark {
-    width: 5px;
-    height: 1px;
-    background: #484f58;
   }
 
   .x-axis-row {
@@ -264,10 +223,5 @@
     width: 1px;
     height: 5px;
     background: #484f58;
-  }
-
-  .x-corner {
-    width: 78px;
-    flex-shrink: 0;
   }
 </style>
