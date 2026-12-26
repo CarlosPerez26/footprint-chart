@@ -27,8 +27,10 @@
 
   const yDomain = $derived.by(() => {
     const vals = [
+      spec.candleHigh,
       spec.upperLimit,
       spec.lowerLimit,
+      spec.candleLow,
       spec.centerHigh,
       spec.centerLow,
       ...analysis.points.flatMap((p) => [p.high, p.low])
@@ -114,6 +116,9 @@
 
     <div class="chart-box">
       <div class="y-labels" style:height={`${SVG_HEIGHT}px`}>
+        <span class="y-tag extreme" style:top={`${yFor(spec.candleHigh)}px`}>
+          Máx {spec.candleHigh.toFixed(2)}
+        </span>
         <span class="y-tag limit" style:top={`${yFor(spec.upperLimit)}px`}>
           Sup {spec.upperLimit.toFixed(2)}
         </span>
@@ -125,6 +130,9 @@
         </span>
         <span class="y-tag limit" style:top={`${yFor(spec.lowerLimit)}px`}>
           Inf {spec.lowerLimit.toFixed(2)}
+        </span>
+        <span class="y-tag extreme" style:top={`${yFor(spec.candleLow)}px`}>
+          Mín {spec.candleLow.toFixed(2)}
         </span>
       </div>
 
@@ -153,7 +161,16 @@
             fill="rgba(56, 139, 253, 0.14)"
           />
 
-          <!-- 4 líneas horizontales -->
+          <!-- 6 líneas horizontales: High/Low (rojas), Cuerpo (ámbar) y Centro (azules) -->
+          <line
+            x1="0"
+            x2={svgWidth}
+            y1={yFor(spec.candleHigh)}
+            y2={yFor(spec.candleHigh)}
+            stroke="#f85149"
+            stroke-width="1.25"
+            stroke-dasharray="3 3"
+          />
           <line
             x1="0"
             x2={svgWidth}
@@ -187,6 +204,15 @@
             stroke="#d29922"
             stroke-width="1.25"
             stroke-dasharray="5 4"
+          />
+          <line
+            x1="0"
+            x2={svgWidth}
+            y1={yFor(spec.candleLow)}
+            y2={yFor(spec.candleLow)}
+            stroke="#f85149"
+            stroke-width="1.25"
+            stroke-dasharray="3 3"
           />
 
           <!-- Curva de cierre histórico -->
@@ -300,6 +326,10 @@
 
   .y-tag.limit {
     color: #d29922;
+  }
+
+  .y-tag.extreme {
+    color: #f85149;
   }
 
   .y-tag.center {

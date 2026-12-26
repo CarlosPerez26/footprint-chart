@@ -10,10 +10,12 @@ export interface ControlHistoryPoint {
 
 export interface ControlChartSpec {
   sourceTimeLabel: string;
+  candleHigh: number;
   upperLimit: number;
   centerHigh: number;
   centerLow: number;
   lowerLimit: number;
+  candleLow: number;
 }
 
 export interface AnalyzedControlPoint extends ControlHistoryPoint {
@@ -38,10 +40,12 @@ export function buildControlSpec(row: ComputedPriceRow, point: ComputedTimePoint
 
   return {
     sourceTimeLabel: point.timeLabel,
+    candleHigh: point.high,
     upperLimit: hasBody ? bodyHigh : point.high,
     centerHigh: Number((row.price + step).toFixed(2)),
     centerLow: row.price,
-    lowerLimit: hasBody ? bodyLow : point.low
+    lowerLimit: hasBody ? bodyLow : point.low,
+    candleLow: point.low
   };
 }
 

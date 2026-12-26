@@ -7,7 +7,7 @@ export interface TimelineEntry {
 }
 
 /**
- * Construye los 4 intervalos consecutivos (18:40, 18:45, 18:50, 18:55 UTC)
+ * Construye los 53 intervalos consecutivos (17:00–21:20 UTC)
  * con OHLC y aggTrades reales consultados de Binance Futures.
  */
 export function buildTimelinePoints(): TimelineEntry[] {

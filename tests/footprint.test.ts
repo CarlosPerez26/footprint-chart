@@ -165,8 +165,10 @@ describe('controlChart', () => {
     const targetRow = point.rows.find((r) => r.price === 49619.9)!;
     const spec = buildControlSpec(targetRow, point);
 
+    expect(spec.candleHigh).toBe(49641.1);
     expect(spec.upperLimit).toBe(49641.1);
     expect(spec.lowerLimit).toBe(49609.3);
+    expect(spec.candleLow).toBe(49609.2);
     expect(spec.centerLow).toBe(49619.9);
     expect(spec.centerHigh).toBe(49625.2);
 
@@ -186,9 +188,12 @@ describe('controlChart', () => {
 });
 
 describe('buildTimelinePoints', () => {
-  it('builds 4 consecutive real intervals from timelineData.json', () => {
+  it('builds 53 consecutive real intervals from timelineData.json', () => {
     const entries = buildTimelinePoints();
-    expect(entries.map((e) => e.id)).toEqual(['18:40 UTC', '18:45 UTC', '18:50 UTC', '18:55 UTC']);
+    expect(entries.length).toBe(53);
+    expect(entries[0].id).toBe('17:00 UTC');
+    expect(entries[entries.length - 1].id).toBe('21:20 UTC');
+    expect(entries.map((e) => e.id)).toContain('18:45 UTC');
     for (const entry of entries) {
       expect(entry.point.step).toBeGreaterThan(0);
       expect(entry.point.rows.length).toBeGreaterThan(0);

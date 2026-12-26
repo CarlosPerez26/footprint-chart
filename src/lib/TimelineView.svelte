@@ -27,7 +27,7 @@
 
   const globalHigh = Math.max(...entries.map((e) => topEdgePrice(e.point)), ...entries.map((e) => e.point.high));
   const globalLow = Math.min(...entries.map((e) => e.point.low));
-  const yTickStep = 10;
+  const yTickStep = globalHigh - globalLow > 150 ? 25 : 10;
   const maxContentHeight = Math.max(
     ...entries.map(
       (e) => topOffsetPx(topEdgePrice(e.point)) + e.point.rows.length * rowHeightFor(e.point) + 48
