@@ -6,7 +6,7 @@ import type { AnchoredCandleInput } from './footprint';
  * Los valores `executed` provienen de aggTrades reales agrupados; `volume` modela liquidez total disponible.
  */
 export const BTCUSDT_5M_SAMPLE: AnchoredCandleInput = {
-  timeLabel: 'BTCUSDT 5m · 18:45 UTC',
+  timeLabel: '18:45 UTC',
   open: 49641.1,
   high: 49641.1,
   low: 49609.2,

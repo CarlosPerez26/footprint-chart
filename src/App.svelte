@@ -10,40 +10,40 @@
   <TimePointTable point={computedPoint} />
 
   <aside class="legend" aria-label="Leyenda del gráfico">
-    <h2>Cómo leer este punto (Vela 5m)</h2>
+    <h2>Cómo leer este punto</h2>
 
     <div class="legend-block">
       <h3>Estructura</h3>
       <ul>
-        <li><strong>Izquierda:</strong> Demanda (Bid)</li>
-        <li><strong>Centro:</strong> Nivel de precio (escalón Δ ${computedPoint.step?.toFixed(2)})</li>
-        <li><strong>Derecha:</strong> Oferta (Ask)</li>
+        <li><strong>Izquierda:</strong> Flujo A</li>
+        <li><strong>Centro:</strong> Nivel (escalón Δ {computedPoint.step?.toFixed(2)})</li>
+        <li><strong>Derecha:</strong> Flujo B</li>
       </ul>
     </div>
 
     <div class="legend-block">
       <h3>Barras (por celda)</h3>
       <ul>
-        <li><span class="swatch avail"></span> <strong>Ancho total (100%):</strong> liquidez disponible en libro</li>
+        <li><span class="swatch avail"></span> <strong>Ancho total (100%):</strong> total disponible</li>
         <li><span class="swatch exec"></span> <strong>Relleno sólido:</strong> % ejecutado sobre lo disponible</li>
         <li><strong>#1 / %:</strong> puesto independiente por columna según volumen realmente ejecutado (el <code>#1</code> va resaltado)</li>
       </ul>
     </div>
 
     <div class="legend-block">
-      <h3>Límites de la vela (OHLC)</h3>
+      <h3>Límites del intervalo</h3>
       <ul>
-        <li><span class="swatch bear"></span> <strong>Cuerpo rojo (bajista):</strong> apertura arriba, cierre abajo</li>
-        <li><span class="swatch bull"></span> <strong>Cuerpo verde (alcista):</strong> apertura abajo, cierre arriba</li>
-        <li><span class="swatch wick"></span> <strong>Línea vertical:</strong> mechas hacia máximo (H) y mínimo (L)</li>
+        <li><span class="swatch bear"></span> <strong>Bloque rojo (descendente):</strong> inicio arriba, fin abajo</li>
+        <li><span class="swatch bull"></span> <strong>Bloque verde (ascendente):</strong> inicio abajo, fin arriba</li>
+        <li><span class="swatch wick"></span> <strong>Línea vertical:</strong> extremos hacia máximo y mínimo</li>
       </ul>
     </div>
 
     <div class="ohlc-values">
-      <span>O: {computedPoint.open.toFixed(2)}</span>
-      <span>H: {computedPoint.high.toFixed(2)}</span>
-      <span>L: {computedPoint.low.toFixed(2)}</span>
-      <span>C: {computedPoint.close.toFixed(2)}</span>
+      <span>Inicio: {computedPoint.open.toFixed(2)}</span>
+      <span>Máx: {computedPoint.high.toFixed(2)}</span>
+      <span>Mín: {computedPoint.low.toFixed(2)}</span>
+      <span>Fin: {computedPoint.close.toFixed(2)}</span>
     </div>
   </aside>
 </main>
