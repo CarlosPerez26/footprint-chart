@@ -103,12 +103,7 @@
     tabindex="-1"
     onclick={(e) => e.stopPropagation()}
   >
-    <div class="modal-top-bar">
-      <span class="touch-pill">
-        Toques al rango central: <strong>{analysis.touchedCenterCount}</strong> / {analysis.points.length}
-      </span>
-      <button type="button" class="close-btn" onclick={onClose} aria-label="Cerrar modal">×</button>
-    </div>
+    <button type="button" class="close-btn" onclick={onClose} aria-label="Cerrar modal">×</button>
 
     <div class="chart-box">
       <div class="y-labels" style:height={`${SVG_HEIGHT}px`}>
@@ -291,24 +286,11 @@
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   }
 
-  .modal-top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-
-  .touch-pill {
-    font-size: 11px;
-    color: #8b949e;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-
-  .touch-pill strong {
-    color: #58a6ff;
-  }
-
   .close-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
     background: rgba(13, 17, 23, 0.85);
     border: 1px solid #30363d;
     color: #c9d1d9;
