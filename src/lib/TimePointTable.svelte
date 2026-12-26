@@ -5,7 +5,7 @@
     point: ComputedTimePoint;
     selectedPrice?: number | null;
     compact?: boolean;
-    showFooter?: boolean;
+    showTime?: boolean;
     onSelectPrice?: (price: number) => void;
   }
 
@@ -13,7 +13,7 @@
     point,
     selectedPrice = null,
     compact = false,
-    showFooter = true,
+    showTime = true,
     onSelectPrice
   }: Props = $props();
 
@@ -87,9 +87,11 @@
     </tbody>
   </table>
 
-  {#if showFooter}
+  {#if showTime || point.step}
     <footer class="time-axis">
-      <span>{point.timeLabel}</span>
+      {#if showTime}
+        <span>{point.timeLabel}</span>
+      {/if}
       {#if point.step}
         <span class="step-tag">Δ {point.step.toFixed(2)}</span>
       {/if}

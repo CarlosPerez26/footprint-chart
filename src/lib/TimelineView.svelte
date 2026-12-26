@@ -44,7 +44,7 @@
             class="timeline-col"
             style:margin-top={`${topOffsetPx(entry.point.high)}px`}
           >
-            <TimePointTable point={entry.point} compact={true} showFooter={false} />
+            <TimePointTable point={entry.point} compact={true} showTime={false} />
           </div>
         {/each}
       </div>
