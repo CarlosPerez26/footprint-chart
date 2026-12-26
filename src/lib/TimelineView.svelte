@@ -33,7 +33,6 @@
   });
 
   const visibleEntries = $derived(entries.slice(visibleRange.first, visibleRange.last + 1));
-  const anchorEntry = $derived(visibleEntries[visibleEntries.length - 1] ?? entries[entries.length - 1]);
 
   function topEdgePrice(point: ComputedTimePoint): number {
     const first = point.rows[0];
@@ -43,15 +42,6 @@
   function bottomEdgePrice(point: ComputedTimePoint): number {
     const last = point.rows[point.rows.length - 1];
     return last ? last.price : point.low;
-  }
-
-  const pxPerUnit = $derived.by(() => {
-    const anchorStep = anchorEntry?.point.step ?? 5;
-    return Math.min(12, Math.max(3.5, 26 / Math.max(0.5, anchorStep)));
-  });
-
-  function rowHeightFor(point: ComputedTimePoint): number {
-    return Math.max(20, Math.round((point.step ?? 1) * pxPerUnit));
   }
 
   const viewHigh = $derived(
@@ -66,6 +56,15 @@
       ...visibleEntries.map((e) => e.point.low)
     )
   );
+
+  const pxPerUnit = $derived.by(() => {
+    const span = Math.max(40, viewHigh - viewLow);
+    return Math.min(5.2, Math.max(3.0, 520 / span));
+  });
+
+  function rowHeightFor(point: ComputedTimePoint): number {
+    return Math.max(20, Math.round((point.step ?? 1) * pxPerUnit));
+  }
 
   const yTickStep = $derived.by(() => {
     const span = viewHigh - viewLow;
